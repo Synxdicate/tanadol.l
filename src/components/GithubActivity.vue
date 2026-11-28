@@ -3,7 +3,17 @@
 // Cached for 30 minutes in sessionStorage (the unauthenticated API allows 60 calls/hour),
 // and the section quietly hides itself if GitHub can't be reached.
 import { onMounted, ref } from 'vue'
-import { profile } from '../data/profile'
+import { profile, projects } from '../data/profile'
+
+// Most repos have no description on GitHub, so borrow the one written for the Projects page
+// (matched by repository name); this site's own repo gets a fixed line.
+const LOCAL_DESC: Record<string, string> = Object.fromEntries(
+  projects
+    .filter((p) => p.github)
+    .map((p) => [p.github!.replace(/\/$/, '').split('/').pop()!.toLowerCase(), p.desc]),
+)
+LOCAL_DESC['tanadol.l'] = 'This website: Vue 3 + TypeScript portfolio with essays, a bookshelf and a pixel cat.'
+const describe = (r: { name: string; description: string | null }) => r.description || LOCAL_DESC[r.name.toLowerCase()] || ''
 
 interface Repo {
   name: string
@@ -87,8 +97,9 @@ onMounted(async () => {
   <section v-if="state !== 'failed'" class="gh" aria-label="Recently pushed on GitHub">
     <div class="section-head">
       <h2 class="section-label">/ Recently pushed</h2>
+      <span class="section-note font-mono">live from GitHub</span>
     </div>
-    <ul class="list" :aria-busy="state === 'loading'">
+    <ul class="list dim-group" :aria-busy="state === 'loading'">
       <template v-if="state === 'loading'">
         <li v-for="i in 4" :key="i" class="card row skeleton" aria-hidden="true"><span></span><span></span></li>
       </template>
@@ -98,7 +109,7 @@ onMounted(async () => {
             <i class="pi pi-github"></i>
             {{ r.name }}
           </span>
-          <span class="desc">{{ r.description || 'No description yet' }}</span>
+          <span v-if="describe(r)" class="desc">{{ describe(r) }}</span>
           <span class="meta font-mono">
             <span v-if="r.language" class="lang">
               <span class="dot" :style="{ background: LANG[r.language] ?? 'var(--muted)' }"></span>

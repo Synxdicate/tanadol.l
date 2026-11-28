@@ -1,4 +1,9 @@
 :root {
+  /* project areas (badges carry white text: all four pass 4.5:1 on both themes' cards) */
+  --area-sec: #b5461a;
+  --area-web: #1d5fb8;
+  --area-iot: #2f7a3e;
+  --area-lab: #6d48b8;
   --bg: #fffcf2;
   --ink: #252422;
   --ink-2: #403d39;
@@ -11,13 +16,15 @@
   --line: rgba(37, 36, 34, 0.08);
   --card: #fffdf7; /* opaque surfaces: the dot grid must never show through content */
   --card-hover: #ffffff;
-  --header-bg: rgba(255, 252, 242, 0.94);
+  --header-bg: rgba(255, 252, 242, 0.97);
   --placeholder: #eae9e4;
   --subtle: #475569;
   --shadow: rgba(37, 36, 34, 0.06);
   --grain-opacity: 0.07;
-  --grain-blend: multiply;
   --grain-filter: none;
+  /* strength of the two background lights (BackgroundFx) */
+  --glow-warm: 15%;
+  --glow-cool: 14%;
   color-scheme: light;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -53,13 +60,14 @@
     --line: rgba(242, 239, 230, 0.09);
     --card: #1e1c1a;
     --card-hover: #252320;
-    --header-bg: rgba(22, 21, 19, 0.93);
+    --header-bg: rgba(22, 21, 19, 0.97);
     --placeholder: #2a2825;
     --subtle: #a3abb8;
     --shadow: rgba(0, 0, 0, 0.35);
     --grain-opacity: 0.08;
-    --grain-blend: screen;
     --grain-filter: invert(1);
+    --glow-warm: 20%;
+    --glow-cool: 22%;
     color-scheme: dark;
   }
 }
@@ -76,13 +84,14 @@
   --line: rgba(242, 239, 230, 0.09);
   --card: #1e1c1a;
   --card-hover: #252320;
-  --header-bg: rgba(22, 21, 19, 0.93);
+  --header-bg: rgba(22, 21, 19, 0.97);
   --placeholder: #2a2825;
   --subtle: #a3abb8;
   --shadow: rgba(0, 0, 0, 0.35);
   --grain-opacity: 0.08;
-  --grain-blend: screen;
   --grain-filter: invert(1);
+  --glow-warm: 20%;
+  --glow-cool: 22%;
   color-scheme: dark;
 }
 
@@ -105,12 +114,56 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh; /* phones: the visible height, not the height behind the URL bar */
   background-color: transparent;
 }
 
 a {
   text-decoration: none;
   color: inherit;
+}
+
+/* no double-tap-zoom wait on taps */
+a,
+button,
+[role='tab'],
+[role='radio'] {
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* touch screens: every standalone control gets at least a 44px tall target (Apple 44pt,
+   Material 48dp). Mouse users keep the compact sizes. */
+@media (pointer: coarse) {
+  [role='tab'],
+  [role='radio'],
+  [aria-pressed],
+  .brand,
+  .btn,
+  .back,
+  .more,
+  .a-links a,
+  .footer-name,
+  .footer-mail,
+  .nav-btn,
+  .tool,
+  .share-btn,
+  .to-top,
+  .more-link,
+  .link,
+  .footer-col a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 h1,
@@ -177,6 +230,8 @@ html {
   color: var(--accent); /* large script text: 3:1 is enough */
   line-height: 1;
   margin: 0;
+  /* room for the long script descenders (j, f, g) so they don't cut through the subtitle */
+  padding-bottom: 0.28em;
 }
 
 .page-subtitle {
@@ -216,15 +271,46 @@ html {
   height: 1px;
   flex: 1;
   background: var(--line);
+  order: 1;
 }
 
+/* section numbers (01, 02 …) counted per page, so they never go out of order */
+.page {
+  counter-reset: section;
+}
+
+.section-head .section-label::before,
+.section-label.num::before {
+  counter-increment: section;
+  content: counter(section, decimal-leading-zero) ' ';
+  color: var(--accent-text);
+}
+
+/* small caption at the far end of the rule: what the section holds */
+.section-note {
+  order: 2;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .section-note {
+    display: none;
+  }
+}
+
+/* stack / skill tags: neutral, so the accent stays rare enough to mean something
+   (links, the active page, one highlight per screen) */
 .chip {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border: 1px solid rgba(235, 94, 40, 0.12);
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: 1px solid var(--line);
   padding: 3px 8px;
   border-radius: 4px;
   white-space: nowrap;
@@ -234,12 +320,22 @@ html {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
+  /* resting depth: a hairline under the edge and a soft, tight shadow, so cards sit on
+     the page instead of being printed on it */
+  box-shadow: 0 1px 0 var(--shadow), 0 10px 24px -18px var(--shadow);
   transition: transform 0.4s var(--ease), border-color 0.3s, background 0.3s, box-shadow 0.4s var(--ease);
+}
+
+/* lift only where a real pointer hovers: a tap on a phone shouldn't leave a card raised */
+@media (hover: hover) and (pointer: fine) {
+  a.card:hover,
+  .card.is-link:hover {
+    transform: translateY(-4px);
+  }
 }
 
 a.card:hover,
 .card.is-link:hover {
-  transform: translateY(-4px);
   border-color: var(--accent);
   background: var(--card-hover);
   box-shadow: 0 15px 35px var(--shadow);
@@ -256,7 +352,14 @@ a.card:hover,
   text-transform: uppercase;
   letter-spacing: 0.06em;
   border: 1px solid var(--ink);
-  transition: all 0.3s var(--ease);
+  /* named properties only; the press uses `scale`, separate from the transform the
+     magnetic pointer effect writes, so the two never fight */
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.3s var(--ease),
+    scale 0.12s ease-out;
+}
+
+.btn:active {
+  scale: 0.97;
 }
 
 .btn-primary {
@@ -269,7 +372,12 @@ a.card:hover,
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
-  transform: translateY(-2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .btn-ghost {
@@ -354,6 +462,77 @@ img.fade-img.loaded {
   transform: none;
 }
 
+/* v-reveal.stagger: children rise one after another (delays set by the directive) */
+.reveal-group.reveal-group > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+.reveal-group.reveal-group.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* script titles write themselves in, left to right, like ink from a pen. The mask lives
+   only inside the keyframes (fill: backwards), so once written nothing clips the long
+   flourishes that reach outside the box. */
+.page-title,
+.ink {
+  animation: ink-write 1.4s cubic-bezier(0.55, 0.05, 0.25, 1) 0.12s backwards;
+  /* the mask only covers the element's box, and script capitals swing well outside it:
+     pad the box out to hold every flourish and pull it back with matching negative
+     margins, so the text stays exactly where it was */
+  padding-top: 0.45em;
+  margin-top: -0.45em;
+  padding-inline: 0.35em;
+  margin-inline: -0.35em;
+}
+
+/* the hero title has no bottom padding of its own: give its descenders the same room */
+.ink {
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+}
+
+@keyframes ink-write {
+  from {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 58%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 58%);
+    -webkit-mask-size: 260% 100%;
+    mask-size: 260% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 58%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 58%);
+    -webkit-mask-size: 260% 100%;
+    mask-size: 260% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* phones: widgets step aside while scrolling down (App.vue `tucked`) */
+.turntable,
+.cat-layer {
+  transition: opacity 0.3s ease, translate 0.3s ease;
+}
+.shell.tucked .turntable,
+.shell.tucked .cat-layer {
+  opacity: 0;
+  translate: 0 24px;
+}
+.shell.tucked .turntable,
+.shell.tucked .turntable * {
+  pointer-events: none !important;
+}
+
 @media print {
   :root,
   :root[data-theme='dark'] {
@@ -394,4 +573,32 @@ img.fade-img.loaded {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Lists: hovering one item gently fades its siblings, so the eye follows the pointer.
+   Mouse/trackpad only; touch screens have no hover to fade from. */
+@media (hover: hover) and (pointer: fine) {
+  .dim-group > * {
+    transition: opacity 0.25s var(--ease);
+  }
+
+  .dim-group:has(> :hover) > :not(:hover) {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dim-group > * {
+    transition: none;
+  }
+}
+
+/* one italic serif word inside a sans heading, for a little voice */
+.accent-serif {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0;
+  color: var(--accent-text);
 }

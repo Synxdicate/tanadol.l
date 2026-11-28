@@ -526,7 +526,7 @@ onUnmounted(() => {
   place-items: center;
   border-radius: 50%;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   opacity: 0;
   background: rgba(0, 0, 0, 0.35);
   transition: opacity 0.25s;

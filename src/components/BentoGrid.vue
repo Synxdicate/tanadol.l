@@ -2,10 +2,11 @@
 // "At a glance" bento: focus, headline numbers, a live Khon Kaen clock,
 // what's on the reading list and the latest award.
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { awards, stats } from '../data/profile'
+import { awards, education, stats } from '../data/profile'
 import { books } from '../data/books'
 import CountUp from './CountUp.vue'
 
+const school = education[0]
 const reading = books.find((b) => b.status === 'Reading') ?? books[0]
 
 // data for the stat tiles, all derived from the awards list
@@ -45,13 +46,20 @@ const status = computed(() => {
 <template>
   <section class="bento" aria-label="At a glance">
     <article class="card tile focus">
-      <span class="eyebrow font-mono">Currently</span>
-      <h2>Third-year Cybersecurity student at Khon Kaen University</h2>
-      <p>Learning offensive security by doing it: web and API testing, internal networks, and writing the tooling red teams use.</p>
+      <div class="focus-top">
+        <span class="eyebrow font-mono">Currently</span>
+        <ul class="facts font-mono">
+          <li><i class="pi pi-building-columns"></i> {{ school.school }}</li>
+          <li><i class="pi pi-graduation-cap"></i> {{ school.degree }}</li>
+          <li><i class="pi pi-calendar"></i> {{ school.period }}</li>
+        </ul>
+      </div>
+      <h2>Third-year Cybersecurity student</h2>
+      <p>Learning security by doing it: testing web apps, APIs and networks, building the software myself, and studying the standards that tie it together.</p>
       <div class="chips">
         <span class="chip">Web/API Pentesting</span>
         <span class="chip">Network Pentesting</span>
-        <span class="chip">Red Team Tooling</span>
+        <span class="chip">Full-stack Builds</span>
       </div>
     </article>
 
@@ -166,6 +174,39 @@ const status = computed(() => {
   background:
     radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
     var(--card);
+}
+
+.focus-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: auto; /* facts at the top, the headline settles at the bottom */
+}
+
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.facts .pi {
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 
 .focus h2 {

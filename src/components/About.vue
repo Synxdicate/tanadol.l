@@ -31,13 +31,14 @@ const connect = [
         <div class="badge font-mono">{{ profile.role }}</div>
         <h2 class="name">{{ profile.name }}</h2>
         <p>
-          Third-year <strong>Cybersecurity</strong> student at Khon Kaen University pursuing
-          <strong>Offensive Security Engineering</strong>, with 3+ years of CTF experience and hands-on web/API and
-          network pentesting.
+          Third-year <strong>Cybersecurity</strong> student at Khon Kaen University, looking for an internship in
+          <strong>IT risk, software engineering or QA</strong>. 3+ years of CTF experience and hands-on web/API and
+          network pentesting taught me to find where systems break and to show it step by step.
         </p>
         <p>
-          I built a cross-platform C2 framework (Python/Go) and an internal PKI platform, and have won or placed in
-          8+ national competitions. Outside of security I read philosophy, mathematics, and literature.
+          I also build: an internal PKI platform, a running-coach app with unit and end-to-end tests in CI, a cross-platform C2 framework (Python/Go) and IoT dashboards, and
+          I've won or placed in 10 competitions and hackathons. Outside of security I read philosophy, mathematics,
+          and literature.
         </p>
         <p class="meta font-mono"><i class="pi pi-map-marker"></i> {{ profile.location }}</p>
       </div>
@@ -56,12 +57,13 @@ const connect = [
 
     <!-- Practice platforms -->
     <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Practice</h2></div>
+      <div class="section-head"><h2 class="section-label">/ Practice</h2><span class="section-note font-mono">TryHackMe · Hack The Box</span></div>
       <div class="practice">
         <a :href="profile.links.thm" target="_blank" rel="noopener noreferrer" class="card thm">
           <img :src="profile.links.thmBadge" alt="TryHackMe profile badge for Harmonic66: top 2%" width="400" height="171" loading="lazy" />
         </a>
         <a :href="profile.links.htb" target="_blank" rel="noopener noreferrer" class="card htb">
+          <span class="p-icon" aria-hidden="true"><i class="pi pi-box"></i></span>
           <span class="p-eyebrow font-mono">Hack The Box</span>
           <span class="p-title">Hands-on machines and challenges</span>
           <span class="p-link font-mono">View profile <i class="pi pi-arrow-up-right"></i></span>
@@ -71,7 +73,7 @@ const connect = [
 
     <!-- Awards -->
     <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Competitions & Awards</h2></div>
+      <div class="section-head"><h2 class="section-label">/ Competitions & Awards</h2><span class="section-note font-mono">{{ awards.length }} entries · 2022–now</span></div>
       <div class="filters" role="tablist">
         <button
           v-for="f in (['All', 'Cybersecurity', 'Hackathon'] as const)"
@@ -84,7 +86,7 @@ const connect = [
           {{ f }}
         </button>
       </div>
-      <TransitionGroup tag="ul" name="list" class="award-list">
+      <TransitionGroup tag="ul" name="list" class="award-list dim-group">
         <li v-for="a in shownAwards" :key="a.title" class="award">
           <span class="award-year font-mono">{{ a.year }}</span>
           <span class="award-title">
@@ -99,7 +101,7 @@ const connect = [
     <!-- Education / Leadership / Certs / Connect -->
     <section v-reveal class="grid">
       <div>
-        <h2 class="section-label">/ Education</h2>
+        <h2 class="section-label num">/ Education</h2>
         <div class="track">
           <div v-for="e in education" :key="e.school" class="entry">
             <div class="entry-title">{{ e.school }}</div>
@@ -111,7 +113,7 @@ const connect = [
       </div>
 
       <div>
-        <h2 class="section-label">/ Leadership</h2>
+        <h2 class="section-label num">/ Leadership</h2>
         <div class="track">
           <div v-for="l in leadership" :key="l.title" class="entry">
             <div class="entry-title">{{ l.title }}</div>
@@ -125,7 +127,7 @@ const connect = [
       </div>
 
       <div>
-        <h2 class="section-label">/ Certifications</h2>
+        <h2 class="section-label num">/ Certifications</h2>
         <div class="stack-list">
           <component
             :is="c.url ? 'a' : 'div'"
@@ -150,7 +152,7 @@ const connect = [
       </div>
 
       <div>
-        <h2 class="section-label">/ Connect</h2>
+        <h2 class="section-label num">/ Connect</h2>
         <div class="stack-list">
           <a
             v-for="c in connect"
@@ -212,7 +214,7 @@ const connect = [
 }
 
 .badge {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--accent-text);
@@ -290,11 +292,42 @@ const connect = [
 }
 
 .htb {
+  position: relative;
+  overflow: hidden;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 0.45rem;
+  min-height: 100%;
+}
+
+/* faint dot grid so the card carries the same visual weight as the TryHackMe badge beside it */
+.htb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(135deg, #000 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.p-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: auto;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-text);
+  font-size: 1.1rem;
+}
+
+.htb > span {
+  position: relative;
 }
 
 .p-eyebrow {
@@ -312,7 +345,7 @@ const connect = [
 }
 
 .p-link {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -340,7 +373,7 @@ const connect = [
   background: none;
   border: none;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -417,7 +450,7 @@ const connect = [
 
 .list-enter-active,
 .list-leave-active {
-  transition: all 0.3s var(--ease);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
 }
 .list-enter-from,
 .list-leave-to {
@@ -456,7 +489,7 @@ const connect = [
 }
 
 .entry-meta {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -515,7 +548,7 @@ const connect = [
   align-items: center;
   gap: 0.35rem;
   margin-top: 0.6rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent-text);
 }
@@ -549,7 +582,7 @@ const connect = [
 
 .link-text {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;

@@ -5,11 +5,11 @@ import { books } from '../data/books'
 import BentoGrid from './BentoGrid.vue'
 import GithubActivity from './GithubActivity.vue'
 import TerminalLine from './TerminalLine.vue'
-import { articles } from '../data/articles'
+import { articles } from '../data/articleIndex'
 import ArticleCover from './ArticleCover.vue'
 
 const featured = projects.filter((p) => p.featured)
-const topAwards = awards.filter((a) => /Place|Winner|Runner-up/.test(a.result)).slice(0, 5)
+const topAwards = awards.filter((a) => /Place|Winner|Runner-up/.test(a.result)).slice(0, 3)
 
 // ---------- bookshelf ----------
 const bookshelfRow1 = computed(() => books.filter((_, i) => i % 2 === 0))
@@ -107,12 +107,12 @@ const clothFor = (title: string) => {
   <div class="page home">
     <!-- Hero -->
     <section class="hero">
-      <h1 class="hero-title intro" style="--i: 0">Welcome to my work</h1>
-      <p class="hero-tags font-mono intro" style="--i: 1">Offensive Security / CTF / Red Team Tooling / Mathematics / Philosophy</p>
+      <h1 class="hero-title ink">Welcome to my work</h1>
+      <p class="hero-tags font-mono intro" style="--i: 1">Security Testing / Software / CTF / Mathematics / Philosophy</p>
       <div class="intro terminal-wrap" style="--i: 2">
         <TerminalLine
           :lines="[
-            'whoami  # offensive security student @ KKU',
+            'whoami  # cybersecurity student @ KKU',
             './pentest --scope web,api,network',
             'go build ./AustenC2/agent',
             'ctf --play --since 2022',
@@ -122,8 +122,13 @@ const clothFor = (title: string) => {
       </div>
       <p class="hero-desc intro" style="--i: 3">
         Hi, I'm <strong>{{ profile.name }}</strong> — a third-year Cybersecurity student at Khon Kaen University
-        focused on web/API and network pentesting, and building the tools red teams use.
+        who tests systems (web/API and network pentesting) and builds them too.
       </p>
+      <router-link to="/resume" class="open-to font-mono intro" style="--i: 3">
+        <span class="open-tag"><i class="pi pi-briefcase" aria-hidden="true"></i> Open to internships</span>
+        <span class="open-roles">{{ profile.lookingFor.join(' · ') }}</span>
+        <i class="pi pi-arrow-right go" aria-hidden="true"></i>
+      </router-link>
       <div class="hero-actions intro" style="--i: 4">
         <router-link to="/resume" class="btn btn-primary" data-magnetic><i class="pi pi-file"></i> Resume</router-link>
         <router-link to="/project" class="btn btn-ghost" data-magnetic>Projects</router-link>
@@ -138,22 +143,23 @@ const clothFor = (title: string) => {
 
     <!-- Featured projects -->
     <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Featured Projects</h2></div>
-      <div class="featured-grid">
-        <a
+      <div class="section-head"><h2 class="section-label">/ Featured Projects</h2><span class="section-note font-mono">{{ featured.length }} of {{ projects.length }} · security · web · testing</span></div>
+      <div v-reveal.stagger class="featured-grid dim-group">
+        <!-- a project with a case study on this site opens it; the others open the app or code -->
+        <component
+          :is="p.caseStudy ? 'router-link' : 'a'"
           v-for="p in featured"
           :key="p.name"
-          :href="p.demo || p.github"
-          target="_blank"
-          rel="noopener noreferrer"
+          v-bind="p.caseStudy ? { to: p.caseStudy } : { href: p.demo || p.github, target: '_blank', rel: 'noopener noreferrer' }"
           class="card featured-card"
         >
           <span class="kind font-mono">{{ p.kind }}</span>
           <h3>{{ p.name }}</h3>
           <p>{{ p.desc }}</p>
           <div class="chips"><span v-for="s in p.stack" :key="s" class="chip">{{ s }}</span></div>
-          <i class="pi pi-arrow-up-right card-icon"></i>
-        </a>
+          <span v-if="p.caseStudy" class="case-tag font-mono">Case study →</span>
+          <i :class="['pi', p.caseStudy ? 'pi-arrow-right' : 'pi-arrow-up-right', 'card-icon']" aria-hidden="true"></i>
+        </component>
       </div>
       <router-link to="/project" class="more-link font-mono">All projects →</router-link>
     </section>
@@ -163,8 +169,8 @@ const clothFor = (title: string) => {
 
     <!-- Awards -->
     <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Recent Awards</h2></div>
-      <ul class="award-list">
+      <div class="section-head"><h2 class="section-label">/ Recent Awards</h2><span class="section-note font-mono">{{ awards.length }} national competitions</span></div>
+      <ul class="award-list dim-group">
         <li v-for="a in topAwards" :key="a.title" class="award">
           <span class="award-year font-mono">{{ a.year }}</span>
           <span class="award-title">
@@ -179,7 +185,7 @@ const clothFor = (title: string) => {
 
     <!-- Writing -->
     <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Latest Writing</h2></div>
+      <div class="section-head"><h2 class="section-label">/ Latest Writing</h2><span class="section-note font-mono">{{ articles.length }} essays · in Thai</span></div>
       <div class="writing-grid">
         <router-link v-for="a in articles" :key="a.slug" :to="`/article/${a.slug}`" class="card writing">
           <ArticleCover :slug="a.slug" compact class="w-cover" />
@@ -193,7 +199,7 @@ const clothFor = (title: string) => {
 
     <!-- Bookshelf -->
     <section v-reveal class="block bookshelf">
-      <div class="section-head"><h2 class="section-label">/ What I read</h2></div>
+      <div class="section-head"><h2 class="section-label">/ What I read</h2><span class="section-note font-mono">{{ books.length }} books · {{ books.filter((b) => b.status === 'Completed').length }} finished</span></div>
       <router-link to="/books" class="more-link font-mono shelf-link">Open the bookshelf →</router-link>
 
       <div
@@ -241,7 +247,7 @@ const clothFor = (title: string) => {
     <!-- Contact CTA -->
     <section v-reveal class="card cta">
       <p class="section-label">/ Get in touch</p>
-      <h2 class="cta-title">Have a security role, project, or CTF team in mind?</h2>
+      <h2 class="cta-title">Have a security role, project, or <em class="accent-serif">CTF team</em> in mind?</h2>
       <p class="cta-desc">Always happy to talk pentesting, tooling, or competitions.</p>
       <div class="cta-actions">
         <a :href="`mailto:${profile.email}`" class="btn btn-primary" data-magnetic><i class="pi pi-envelope"></i> Email me</a>
@@ -265,13 +271,64 @@ const clothFor = (title: string) => {
   font-weight: 400;
   font-size: clamp(4rem, 11vw, 6.5rem);
   color: var(--accent); /* large script text: 3:1 is enough */
-  margin: 0;
+  /* margins come from .ink (negative, matching its padding) */
   line-height: 0.95;
+}
+
+/* recruiter signal: what I'm looking for, links to the CV picker. Static on purpose: a
+   label segment and the roles, no blinking status light */
+.open-to {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 0 var(--shadow);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.open-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.open-tag .pi {
+  font-size: 0.75rem;
+}
+
+.open-to:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.open-to .go {
+  font-size: 0.65rem;
+  color: var(--muted);
+  transition: transform 0.25s var(--ease), color 0.2s;
+}
+
+.open-to:hover .go {
+  transform: translateX(2px);
+  color: var(--accent-text);
 }
 
 .hero-tags {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-weight: 600;
@@ -358,6 +415,13 @@ const clothFor = (title: string) => {
   gap: 0.4rem;
 }
 
+.case-tag {
+  display: inline-block;
+  margin-top: 0.9rem;
+  font-size: 0.75rem;
+  color: var(--accent-text);
+}
+
 .card-icon {
   position: absolute;
   top: 1.5rem;
@@ -365,7 +429,7 @@ const clothFor = (title: string) => {
   color: var(--muted);
   opacity: 0.35;
   font-size: 0.8rem;
-  transition: all 0.3s ease;
+  transition: color 0.2s, opacity 0.2s, transform 0.3s var(--ease);
 }
 
 .featured-card:hover .card-icon {
@@ -578,7 +642,7 @@ const clothFor = (title: string) => {
 }
 
 .book-status {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
