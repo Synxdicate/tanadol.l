@@ -6,6 +6,7 @@
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { books, CATEGORIES, type Book, type Category } from '../data/books'
+import Book3D from './Book3D.vue'
 
 // ---------- filters ----------
 type CatFilter = 'All' | Category
@@ -32,7 +33,12 @@ const browsable = computed(() => shelves.value.flatMap((s) => s.books).filter(ma
 // ---------- reading desk ----------
 const selected = ref<Book>(books.find((b) => b.status === 'Reading') ?? books[0])
 const desk = ref<HTMLElement | null>(null)
+const book3d = ref(false) // the 3D book is drawing: hide the flat cover and the tape
 const index = computed(() => books.findIndex((b) => b.title === selected.value.title) + 1)
+// the other books on the selected book's shelf, as small covers along the bottom of the desk
+const shelfmates = computed(() =>
+  books.filter((b) => b.category === selected.value.category && b.title !== selected.value.title).slice(0, 7),
+)
 
 const pick = (b: Book, reveal = true) => {
   selected.value = b
@@ -63,7 +69,7 @@ const spine = (b: Book) => {
   return {
     color: CLOTH[h % CLOTH.length],
     // unsigned shifts: a signed >> made some values negative (narrow spines, no gilt bands)
-    width: 30 + ((h >>> 4) % 18), // 30–47px
+    width: 36 + ((h >>> 4) % 14), // 36–49px: room for a title set in two lines
     height: 82 + ((h >>> 9) % 18), // 82–99% of the shelf height
     bands: (h >>> 13) % 3,
   }
@@ -150,18 +156,35 @@ const openFromQuery = () => {
 }
 watch(() => route.query.book, openFromQuery)
 
+// Spine titles: the biggest size (11.5px down to 7.5px) at which the title fits the spine
+// in at most two lines, breaking only between words. Measured in the DOM, so it follows
+// the real font, the spine's height and the shelf size on phones.
+const fitTitles = () => {
+  bookcase.value?.querySelectorAll<HTMLElement>('.s-title').forEach((el) => {
+    for (let fs = 11.5; fs >= 7.5; fs -= 0.5) {
+      el.style.fontSize = fs + 'px'
+      // vertical text: overflow along the spine shows in scrollHeight, extra lines in scrollWidth
+      if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) break
+    }
+  })
+}
+
 let ro: ResizeObserver | null = null
 onMounted(() => {
   nextTick(() => {
     measureAll()
     openFromQuery()
+    fitTitles()
   })
+  document.fonts?.ready.then(fitTitles)
+  window.addEventListener('resize', fitTitles)
   ro = new ResizeObserver(measureAll)
   rows.forEach((el) => ro!.observe(el))
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', onUp)
 })
 onUnmounted(() => {
+  window.removeEventListener('resize', fitTitles)
   ro?.disconnect()
   window.removeEventListener('pointermove', onMove)
   window.removeEventListener('pointerup', onUp)
@@ -195,30 +218,57 @@ const setCategory = (c: CatFilter) => {
 
     <!-- reading desk -->
     <section ref="desk" class="desk card" aria-live="polite">
+      <div v-if="shelfmates.length" class="shelfmates">
+        <span class="sm-label font-mono">Same shelf</span>
+        <ul>
+          <li v-for="b in shelfmates" :key="b.title">
+            <button
+              class="sm-book"
+              :style="{ '--cloth': spine(b).color }"
+              :aria-label="`${b.title} by ${b.author}`"
+              :title="b.title"
+              @click="pick(b, false); revealSpine(b)"
+            >
+              <img v-if="!imgFailed.has(b.title)" :src="b.coverArt" alt="" loading="lazy" referrerpolicy="no-referrer" @error="onImgError(b.title)" />
+            </button>
+          </li>
+        </ul>
+      </div>
       <div class="desk-nav">
         <button class="nav-btn" aria-label="Previous book" @click="step(-1)"><i class="pi pi-arrow-left"></i></button>
         <button class="nav-btn" aria-label="Next book" @click="step(1)"><i class="pi pi-arrow-right"></i></button>
       </div>
-      <Transition name="swap" mode="out-in">
-        <div :key="selected.title" class="desk-inner">
-          <div class="desk-cover" :style="{ '--cloth': spine(selected).color }">
-            <span class="tape tl" aria-hidden="true"></span>
-            <span class="tape br" aria-hidden="true"></span>
+      <div class="desk-inner">
+        <!-- the cover stays mounted while books change, so the 3D book can turn to the next one -->
+        <div :class="['desk-cover', { 'is-3d': book3d }]" :style="{ '--cloth': spine(selected).color }">
+          <span class="tape tl" aria-hidden="true"></span>
+          <span class="tape br" aria-hidden="true"></span>
+          <Transition name="swap" mode="out-in">
             <img v-fade-img
               v-if="!imgFailed.has(selected.title)"
+              :key="selected.title"
               :src="selected.coverArt"
               alt=""
               referrerpolicy="no-referrer"
               @error="onImgError(selected.title)"
             />
-            <div v-else class="cloth-cover">
+            <div v-else :key="selected.title + '-cloth'" class="cloth-cover">
               <span class="f-title">{{ selected.title }}</span>
               <span class="f-rule"></span>
               <span class="f-author">{{ selected.author }}</span>
             </div>
-          </div>
+          </Transition>
+          <Book3D
+            :cover="selected.coverArt"
+            :cloth="spine(selected).color"
+            :title="selected.title"
+            :author="selected.author"
+            @ready="book3d = true"
+          />
+        </div>
+        <Transition name="swap" mode="out-in">
           <!-- library checkout card -->
-          <div class="desk-text card-slip">
+          <div :key="selected.title" class="desk-text card-slip">
             <div class="slip-head type">
               <span>LIBRARY CARD</span>
               <span>No. {{ String(index).padStart(2, '0') }} / {{ books.length }}</span>
@@ -239,8 +289,8 @@ const setCategory = (c: CatFilter) => {
               {{ selected.status === 'Reading' ? 'READING' : 'FINISHED' }}
             </span>
           </div>
-        </div>
-      </Transition>
+        </Transition>
+      </div>
     </section>
     <!-- reading stats -->
     <aside class="stats card" aria-label="Reading stats">
@@ -483,7 +533,7 @@ const setCategory = (c: CatFilter) => {
   grid-template-columns: 108px 1fr 30px;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .cb-name {
@@ -547,6 +597,68 @@ const setCategory = (c: CatFilter) => {
     var(--card);
 }
 
+.shelfmates {
+  position: absolute;
+  left: 1.6rem;
+  right: 6.5rem; /* clear of the arrows */
+  bottom: 0.9rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sm-label {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.shelfmates ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.4rem;
+  overflow: hidden;
+}
+
+.sm-book {
+  display: block;
+  width: 24px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 2px 3px 3px 2px;
+  background: var(--cloth);
+  box-shadow: 0 3px 6px -2px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+
+.sm-book img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sm-book:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 10px -3px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (max-width: 640px) {
+  .sm-label {
+    display: none;
+  }
+}
+
 .desk-nav {
   position: absolute;
   bottom: 0.9rem;
@@ -580,7 +692,7 @@ const setCategory = (c: CatFilter) => {
 
 .desk-inner {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
+  grid-template-columns: 156px minmax(0, 1fr);
   gap: 1.75rem;
   align-items: center;
 }
@@ -594,6 +706,19 @@ const setCategory = (c: CatFilter) => {
     0 18px 30px -12px rgba(0, 0, 0, 0.5),
     inset 3px 0 0 rgba(0, 0, 0, 0.18);
   transform: rotate(-2deg);
+}
+
+/* once the 3D book is up, it replaces the flat cover (which stays as the fallback) */
+.desk-cover.is-3d {
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.desk-cover.is-3d > img,
+.desk-cover.is-3d > .cloth-cover,
+.desk-cover.is-3d > .tape {
+  visibility: hidden;
 }
 
 .desk-cover img,
@@ -667,7 +792,7 @@ const setCategory = (c: CatFilter) => {
 .slip-head {
   display: flex;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: #6b5d4a;
   padding-bottom: 0.4rem;
   margin-bottom: 0.2rem;
@@ -1101,9 +1226,14 @@ const setCategory = (c: CatFilter) => {
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.02em;
+  /* long titles wrap onto a second line instead of ending in "…"; anything past two
+     lines is clipped by the spine's width. fitTitles() sets the final size per spine. */
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: normal; /* never split a word; fitTitles() shrinks the type instead */
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  padding-inline: 3px;
 }
 
 .s-author {
@@ -1204,7 +1334,7 @@ const setCategory = (c: CatFilter) => {
 }
 
 .peek-author {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
