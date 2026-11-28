@@ -3,7 +3,7 @@
 import { readdirSync, writeFileSync } from 'node:fs'
 
 const SITE = 'https://tanadol-l.vercel.app'
-const pages = ['', 'about', 'project', 'article', 'books', 'resume']
+const pages = ['', 'about', 'project', 'project/kao', 'article', 'books', 'resume']
 const essays = readdirSync(new URL('../src/content/articles/', import.meta.url))
   .filter((f) => f.endsWith('.md'))
   .map((f) => `article/${f.replace(/\.md$/, '')}`)

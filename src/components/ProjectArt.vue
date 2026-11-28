@@ -85,6 +85,36 @@ defineProps<{ name: string }>()
       <text x="503" y="152" class="tag">renews soon</text>
     </svg>
 
+    <!-- Kao: the CI pipeline every push and pull request goes through (GitHub Actions) -->
+    <svg v-else-if="name === 'Kao (ก้าว)'" viewBox="0 0 600 200">
+      <g class="link">
+        <path d="M 108 100 L 124 100 M 224 100 L 240 100 M 340 100 L 356 100 M 456 100 L 472 100" />
+      </g>
+      <g class="flow">
+        <path d="M 108 100 L 124 100 M 224 100 L 240 100 M 340 100 L 356 100 M 456 100 L 472 100" />
+      </g>
+      <g class="node">
+        <rect x="16" y="76" width="92" height="48" rx="8" />
+        <rect x="124" y="76" width="100" height="48" rx="8" class="hot" />
+        <rect x="240" y="76" width="100" height="48" rx="8" />
+        <rect x="356" y="76" width="100" height="48" rx="8" class="hot" />
+        <rect x="472" y="76" width="112" height="48" rx="8" />
+      </g>
+      <g class="label">
+        <text x="62" y="98">push / PR</text>
+        <text x="62" y="113" class="small">GitHub Actions</text>
+        <text x="174" y="98">lint + unit</text>
+        <text x="174" y="113" class="small">oxlint · Vitest</text>
+        <text x="290" y="98">build</text>
+        <text x="290" y="113" class="small">tsc · vite</text>
+        <text x="406" y="98">E2E</text>
+        <text x="406" y="113" class="small">Playwright · a11y</text>
+        <text x="528" y="98">report</text>
+        <text x="528" y="113" class="small">kept on failure</text>
+      </g>
+      <text x="300" y="52" class="tag">every push and pull request</text>
+    </svg>
+
     <!-- smart-plant-box: sensors → Arduino → wireless → live dashboard -->
     <svg v-else viewBox="0 0 600 200">
       <g class="link">

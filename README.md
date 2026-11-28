@@ -43,7 +43,8 @@ npm run dev      # เปิดดูเว็บที่ http://localhost:5173
    - **บรรณานุกรม:** หัวข้อ `## บรรณานุกรม` ตามด้วยรายการที่ขึ้นต้นด้วย `- `
    - **ตัวหนา:** `**แบบนี้**` และ **ตัวเอียง:** `*แบบนี้*`
 4. (ไม่บังคับ) ภาพปกและไฟล์ PDF
-   - วางรูปปกใน `public/articles/covers/` แล้วเพิ่มบรรทัด `cover: /articles/covers/ชื่อรูป.webp` และ `coverCredit: เครดิตภาพ` ในส่วนหัว
+   - วางรูปปกใน `public/articles/covers/` แล้วเพิ่มบรรทัด `cover: /articles/covers/ชื่อรูป.webp` และ `coverCredit: เครดิตภาพ` ในส่วนหัว (ใช้ .webp .jpg หรือ .png ก็ได้ กว้างอย่างน้อย 1600px ดีที่สุด)
+   - ไม่ต้องย่อรูปเอง: ตอน `npm run dev` และ `npm run build` เว็บจะสร้างรูปขนาดต่าง ๆ ที่ครอปเป็นแนวกว้าง 16:7 ให้เองใน `public/articles/covers/sized/` (ภาพจะถูกตัดบน–ล่าง ให้ส่วนสำคัญอยู่กลางภาพ)
    - วาง PDF ใน `public/articles/` แล้วเพิ่ม `pdf: /articles/ชื่อไฟล์.pdf`
    - ถ้าไม่ใส่ภาพปก เว็บจะวาดลายให้เอง ถ้าไม่ใส่ PDF ปุ่มดาวน์โหลดจะซ่อนไป
 5. บทความเรียงตามวันที่ ล่าสุดอยู่บนสุด ส่วน sitemap และ RSS feed (`/rss.xml`) อัปเดตเองตอน build
@@ -53,8 +54,10 @@ npm run dev      # เปิดดูเว็บที่ http://localhost:5173
 | อยากแก้ | ไฟล์ |
 | --- | --- |
 | ประวัติ ทักษะ รางวัล โปรเจกต์ ใบรับรอง ลิงก์ติดต่อ | `src/data/profile.ts` |
-| CV (PDF) | แทนที่ไฟล์ `public/resumes/tanadol_langputeh-CV.pdf` |
+| CV (PDF) | แทนที่ไฟล์ใน `public/resumes/` (IT-Risk, Software-Engineer, QA) แล้วแก้รายการ `resumes` ใน `src/data/profile.ts` ถ้าเพิ่ม/ลบเวอร์ชัน |
 | เพลงเปียโน | ไฟล์ MIDI ใน `public/music/midi/` แล้วเพิ่มชื่อเพลงใน `src/data/music.ts` |
+| Case study ของ Kao | `src/components/CaseKao.vue` (route `/project/kao`); โปรเจกต์ไหนมี case study ให้ใส่ `caseStudy` ใน `src/data/profile.ts` |
+| วันที่อัปเดตล่าสุดของโปรเจกต์ | อัปเดตเองตอน build จาก GitHub (`scripts/repos.mjs` → `src/data/repoActivity.json`); ถ้าดึงไม่ได้จะใช้ไฟล์เดิม |
 
 ### เผยแพร่ขึ้นเว็บ
 
@@ -85,8 +88,10 @@ You shouldn't need to touch the components for content changes:
 | Books (home page strip + `/books` shelves) | `src/data/books.ts` |
 | Essays | one Markdown file per essay in `src/content/articles/` |
 | Essay PDFs and cover images | `public/articles/` and `public/articles/covers/` |
-| CV PDF | replace `public/resumes/tanadol_langputeh-CV.pdf` |
+| CV PDF | replace the files in `public/resumes/` (IT-Risk, Software-Engineer, QA); edit the `resumes` list in `src/data/profile.ts` to add or remove a version |
 | Background music | a MIDI file in `public/music/midi/`, listed in `src/data/music.ts`. Credits are in `public/music/CREDITS.txt` |
+| Kao case study | `src/components/CaseKao.vue` (route `/project/kao`); link a project to its write-up with `caseStudy` in `src/data/profile.ts` |
+| "Updated" dates on projects | snapshotted from GitHub on every build (`scripts/repos.mjs` → `src/data/repoActivity.json`); set `GITHUB_TOKEN` to lift the rate limit, and the committed file is kept if GitHub can't be reached |
 
 ### Add a book
 
@@ -136,7 +141,7 @@ pdf: /articles/my-essay.pdf
 ```
 
 - `cover`, `coverCredit` and `pdf` are optional. Without `cover` the site draws a pattern; without `pdf` the PDF button is hidden.
-- Put the cover image in `public/articles/covers/` and the PDF in `public/articles/`.
+- Put the cover image in `public/articles/covers/` and the PDF in `public/articles/`. Covers can be .webp/.jpg/.png (1600px+ wide is best); `npm run dev`/`build` writes 16:7-cropped web sizes to `public/articles/covers/sized/` automatically (`scripts/covers.mjs`), so keep the subject near the middle.
 - Essays are listed newest first by `date`. The sitemap updates itself on build.
 
 Then `npm run dev` to preview, and commit + push to publish.

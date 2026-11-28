@@ -4,7 +4,7 @@
 // Actions talk to the rest of the app through window CustomEvents ("site:*").
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { articles } from '../data/articles'
+import { articles } from '../data/articleIndex'
 import { books } from '../data/books'
 import { profile, projects } from '../data/profile'
 
@@ -41,6 +41,16 @@ const items = computed<Item[]>(() => [
   { group: 'Pages', label: 'Articles', icon: 'pi-pencil', keywords: 'essays writing บทความ', run: () => go('/article') },
   { group: 'Pages', label: 'Bookshelf', icon: 'pi-book', keywords: 'books reading หนังสือ', run: () => go('/books') },
   { group: 'Pages', label: 'Resume', icon: 'pi-file', keywords: 'cv', run: () => go('/resume') },
+  ...projects
+    .filter((p) => p.caseStudy)
+    .map<Item>((p) => ({
+      group: 'Pages',
+      label: `${p.name.split(' ')[0]} case study`,
+      hint: 'How it is tested',
+      icon: 'pi-book',
+      keywords: 'qa testing vitest playwright ci case study',
+      run: () => go(p.caseStudy!),
+    })),
 
   { group: 'Actions', label: 'Toggle dark / light theme', icon: 'pi-moon', keywords: 'theme dark light mode', run: () => emit('site:toggle-theme') },
   { group: 'Actions', label: 'Play / pause the piano', icon: 'pi-play', keywords: 'music bach sound', run: () => emit('site:toggle-music') },
@@ -54,7 +64,14 @@ const items = computed<Item[]>(() => [
     keywords: 'contact mail',
     run: () => navigator.clipboard?.writeText(profile.email).then(() => say('Email copied')),
   },
-  { group: 'Actions', label: 'Download CV (PDF)', icon: 'pi-download', keywords: 'resume', run: () => external(profile.resumePdf) },
+  // one entry per internship track, each opening that track's PDF
+  ...profile.resumes.map<Item>((r) => ({
+    group: 'Actions',
+    label: `Download CV: ${r.track}`,
+    icon: 'pi-download',
+    keywords: 'resume cv pdf ' + r.track,
+    run: () => external(r.file),
+  })),
   { group: 'Actions', label: 'Open GitHub', hint: 'Synxdicate', icon: 'pi-github', run: () => external(profile.links.github) },
 
   ...articles.map<Item>((a) => ({
@@ -71,7 +88,8 @@ const items = computed<Item[]>(() => [
     hint: p.kind,
     icon: 'pi-box',
     keywords: p.stack.join(' ') + ' ' + p.desc,
-    run: () => external(p.demo || p.github || profile.links.github),
+    // a project with a write-up on this site opens that; the rest open the live app or the code
+    run: () => (p.caseStudy ? go(p.caseStudy) : external(p.demo || p.github || profile.links.github)),
   })),
   ...books.map<Item>((b) => ({
     group: 'Books',
@@ -352,7 +370,7 @@ kbd {
 }
 
 .enter {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   margin-left: 0.4rem;
 }
 

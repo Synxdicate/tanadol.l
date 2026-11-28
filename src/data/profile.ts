@@ -5,12 +5,18 @@ export const profile = {
   name: 'Tanadol Langputeh',
   shortName: 'Tanadol L.',
   handle: 'synxdicate',
-  role: 'Offensive Security · Cybersecurity Student',
+  role: 'Cybersecurity Student · Security & Software',
   location: 'Khon Kaen, Thailand',
   email: 'tanadol.l@kkumail.com',
-  resumePdf: '/resumes/tanadol_langputeh-CV.pdf',
+  // one CV per internship track; the first is the default download
+  resumes: [
+    { track: 'IT Risk', file: '/resumes/tanadol_langputeh-CV-IT-Risk.pdf' },
+    { track: 'Software Engineer', file: '/resumes/tanadol_langputeh-CV-Software-Engineer.pdf' },
+    { track: 'QA', file: '/resumes/tanadol_langputeh-CV-QA.pdf' },
+  ],
+  lookingFor: ['IT Risk', 'Software Engineering', 'QA'],
   summary:
-    'Third-year Cybersecurity student at Khon Kaen University pursuing Offensive Security Engineering, with 3+ years of CTF experience and hands-on web/API and network pentesting.',
+    'Third-year Cybersecurity student at Khon Kaen University seeking an internship in IT risk, software engineering or QA. 3+ years of CTF and hands-on web/API and network penetration testing, and builds full-stack projects in Vue.js, Express, Go and Python.',
   links: {
     github: 'https://github.com/Synxdicate',
     linkedin: 'https://linkedin.com/in/tanadol-langputeh-569a43323',
@@ -24,7 +30,7 @@ export const profile = {
 
 export const stats = [
   { value: '3+', label: 'Years of CTF' },
-  { value: '8+', label: 'National awards & placements' },
+  { value: '10', label: 'Competition wins & placements' },
   { value: '2nd', label: 'Cyber Top Talent 2022 (Junior)' },
 ]
 
@@ -57,7 +63,9 @@ export const education: Education[] = [
 ]
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: 'Offensive Security', items: ['Web/API Pentesting', 'Network Pentesting', 'Red Teaming'] },
+  { group: 'Security Testing', items: ['Web/API Pentesting', 'Network Pentesting', 'Red Teaming'] },
+  { group: 'QA & Testing', items: ['Test Planning', 'Vitest', 'Playwright', 'GitHub Actions CI'] },
+  { group: 'IT Risk', items: ['Risk Assessment', 'ISO/IEC 27001', 'NIST CSF', 'Audit Checklists'] },
   { group: 'Web', items: ['Burp Suite', 'sqlmap', 'ffuf'] },
   { group: 'AD / Network', items: ['BloodHound', 'NetExec', 'Responder', 'Mimikatz'] },
   { group: 'Reverse Engineering', items: ['Ghidra', 'GEF', 'jadx'] },
@@ -103,25 +111,14 @@ export interface Project {
   stack: string[]
   github?: string
   demo?: string
+  /** route of a write-up on this site */
+  caseStudy?: string
   featured?: boolean
   /** filter group on the Projects page */
   area: ProjectArea
 }
 
 export const projects: Project[] = [
-  {
-    name: 'AustenC2',
-    area: 'Security',
-    kind: 'Red Team Tooling',
-    desc: 'Cross-platform Command & Control framework built to simulate red-team tradecraft for penetration testing research.',
-    highlights: [
-      'Go-based cross-platform agent with remote command execution',
-      'Web operator dashboard for managing live agent sessions and payload deployment',
-    ],
-    stack: ['Python', 'Go', 'C2'],
-    github: 'https://github.com/Synxdicate/AustenC2',
-    featured: true,
-  },
   {
     name: 'CertGuard',
     area: 'Security',
@@ -137,6 +134,35 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    name: 'Kao (ก้าว)',
+    area: 'Web',
+    kind: 'Web App',
+    desc: 'Running and strength coach: GPS run tracking with voice cues, programs from first 5K to marathon, injury-aware plans, heat and air-quality checks, nutrition log, and an Android app.',
+    highlights: [
+      '40+ Vitest unit-test files plus Playwright end-to-end suites, including accessibility checks',
+      'GitHub Actions CI runs lint, unit tests, build and E2E on every push and pull request',
+      'Ships as a web app on Vercel and an Android app through Capacitor',
+    ],
+    stack: ['React', 'TypeScript', 'Supabase', 'Vitest', 'Playwright'],
+    github: 'https://github.com/Synxdicate/exercise_plan',
+    demo: 'https://exercise-plan-pi.vercel.app',
+    caseStudy: '/project/kao',
+    featured: true,
+  },
+  {
+    name: 'AustenC2',
+    area: 'Security',
+    kind: 'Red Team Tooling',
+    desc: 'Cross-platform Command & Control framework built to simulate red-team tradecraft for penetration testing research.',
+    highlights: [
+      'Go-based cross-platform agent with remote command execution',
+      'Web operator dashboard for managing live agent sessions and payload deployment',
+    ],
+    stack: ['Python', 'Go', 'C2'],
+    github: 'https://github.com/Synxdicate/AustenC2',
+    featured: true,
+  },
+  {
     name: 'smart-plant-box',
     area: 'Embedded & IoT',
     kind: 'IoT',
@@ -148,7 +174,6 @@ export const projects: Project[] = [
     stack: ['Arduino', 'C/C++', 'Vue.js', 'Vercel'],
     github: 'https://github.com/Synxdicate/Smart-Plant-Box',
     demo: 'https://smart-plant-box.vercel.app/',
-    featured: true,
   },
   {
     name: 'OpenSAT',
@@ -175,15 +200,6 @@ export const projects: Project[] = [
     stack: ['Vue.js', 'TypeScript'],
     github: 'https://github.com/Synxdicate/washflow',
     demo: 'https://washflow-one.vercel.app',
-  },
-  {
-    name: 'Kao (ก้าว)',
-    area: 'Web',
-    kind: 'Web App',
-    desc: '12-week weights + running plan with a calorie / protein calculator, Thai food suggestions and a weight log.',
-    stack: ['TypeScript', 'Vite'],
-    github: 'https://github.com/Synxdicate/exercise_plan',
-    demo: 'https://exercise-plan-pi.vercel.app',
   },
   {
     name: 'Central_Clock',

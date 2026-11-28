@@ -1,17 +1,21 @@
 import { nextTick } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import Home from '../components/Home.vue'
+import { findArticle } from '../data/articleIndex'
+import { preloadCover } from '../data/coverImages'
+import { PAGES, SITE, tabTitle } from '../data/pages'
 
 const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'Home', component: Home, meta: { title: 'Tanadol Langputeh — Offensive Security', description: 'Tanadol Langputeh (synxdicate): cybersecurity student at Khon Kaen University working on offensive security, CTF and red-team tooling.' } },
+  { path: '/', name: 'Home', component: Home, meta: PAGES['/'] },
   { path: '/home', redirect: '/' },
-  { path: '/about', name: 'About', component: () => import('../components/About.vue'), meta: { title: 'About', description: 'Skills, competition results, education, certifications and practice profiles of Tanadol Langputeh.' } },
-  { path: '/project', name: 'Projects', component: () => import('../components/Project.vue'), meta: { title: 'Projects', description: 'Red-team tooling, an internal PKI platform, IoT builds and web apps, with architecture diagrams and source code.' } },
+  { path: '/about', name: 'About', component: () => import('../components/About.vue'), meta: PAGES['/about'] },
+  { path: '/project', name: 'Projects', component: () => import('../components/Project.vue'), meta: PAGES['/project'] },
   { path: '/projects', redirect: '/project' },
-  { path: '/article', name: 'Article', component: () => import('../components/Article.vue'), meta: { title: 'Articles', description: 'Essays in Thai on philosophy, mathematical logic and political theory.' } },
+  { path: '/project/kao', name: 'CaseKao', component: () => import('../components/CaseKao.vue'), meta: PAGES['/project/kao'] },
+  { path: '/article', name: 'Article', component: () => import('../components/Article.vue'), meta: PAGES['/article'] },
   { path: '/article/:slug', name: 'ArticleDetail', component: () => import('../components/ArticleDetail.vue'), meta: { title: 'Article' } },
-  { path: '/books', name: 'Books', component: () => import('../components/Books.vue'), meta: { title: 'Bookshelf', description: 'What Tanadol is reading: literature, philosophy, economics and books on learning, shelved by category.' } },
-  { path: '/resume', name: 'Resume', component: () => import('../components/Resume.vue'), meta: { title: 'Resume', description: 'CV of Tanadol Langputeh: education, technical skills, competitions, projects and certifications.' } },
+  { path: '/books', name: 'Books', component: () => import('../components/Books.vue'), meta: PAGES['/books'] },
+  { path: '/resume', name: 'Resume', component: () => import('../components/Resume.vue'), meta: PAGES['/resume'] },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../components/NotFound.vue'), meta: { title: 'Not found' } },
 ]
 
@@ -41,7 +45,7 @@ export const setDescription = (text: string) => {
 
 const setCanonical = (path: string) => {
   const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-  if (link) link.href = 'https://tanadol-l.vercel.app' + (path === '/' ? '/' : path.replace(/\/$/, ''))
+  if (link) link.href = SITE + (path === '/' ? '/' : path.replace(/\/$/, ''))
 }
 
 router.afterEach((to) => {
@@ -49,7 +53,7 @@ router.afterEach((to) => {
   if (to.meta.description) setDescription(to.meta.description as string)
   if (to.name === 'ArticleDetail') return // that page sets its own title
   const title = to.meta.title as string | undefined
-  document.title = !title || to.name === 'Home' ? title ?? 'Tanadol Langputeh' : `${title} · Tanadol L.`
+  document.title = title ? tabTitle(title) : 'Tanadol Langputeh'
 })
 
 // After a new deploy, a tab that was opened earlier still asks for the old page chunks
@@ -78,6 +82,11 @@ router.onError((err, to) => {
 // Vite also reports failed preloads of chunk dependencies. It fires before the router
 // commits the navigation, so remember where the visitor was going and reload there.
 let pendingPath: string | null = null
+// essay pages: fetch the cover (the page's largest image) in parallel with the page's code
+router.beforeEach((to) => {
+  if (to.name === 'article-detail' || /^\/article\/[^/]+$/.test(to.path)) preloadCover(findArticle(String(to.params.slug ?? ''))?.cover)
+})
+
 router.beforeEach((to) => {
   pendingPath = to.fullPath
 })
