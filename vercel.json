@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/resumes/tanadol_langputeh-CV.pdf",
+      "destination": "/resume",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!assets/)(?!.*\\.[A-Za-z0-9]{1,8}$).*)",

@@ -1,10 +1,14 @@
 <script setup lang="ts">
 // Resume: a readable web version built from src/data/profile.ts (works on every phone,
 // prints cleanly, indexable), with a switch to the original PDF.
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { awards, certifications, education, leadership, profile, projects, skills } from '../data/profile'
 
-const view = ref<'web' | 'pdf'>('pdf') // the original PDF first; the web version is one tap away
+// the original PDF first; phones open the web version since a scaled-down PDF page is unreadable there
+const view = ref<'web' | 'pdf'>(window.matchMedia('(max-width: 640px)').matches ? 'web' : 'pdf')
+// one CV per internship track (IT Risk / Software Engineer / QA)
+const track = ref(0)
+const cv = computed(() => profile.resumes[track.value]!)
 const featured = projects.filter((p) => p.featured)
 const topAwards = awards.slice(0, 8)
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -14,7 +18,10 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   <div class="page resume">
     <header class="page-header no-print">
       <h1 class="page-title">Resume</h1>
-      <p class="page-subtitle">My CV as a PDF, or switch to the web version for easier reading on a phone.</p>
+      <p class="page-subtitle">
+        Looking for an internship in {{ profile.lookingFor.join(', ').replace(/, ([^,]*)$/, ' or $1') }}. Read it
+        here, or pick the PDF written for your role.
+      </p>
     </header>
 
     <div class="bar no-print">
@@ -26,7 +33,19 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
           <i class="pi pi-align-left"></i> Web
         </button>
       </div>
-      <a :href="profile.resumePdf" download="Tanadol_Langputeh_CV.pdf" class="btn btn-primary">
+      <div class="tracks" role="radiogroup" aria-label="CV version">
+        <button
+          v-for="(r, i) in profile.resumes"
+          :key="r.track"
+          role="radio"
+          :aria-checked="track === i"
+          :class="['track', { active: track === i }]"
+          @click="track = i"
+        >
+          {{ r.track }}
+        </button>
+      </div>
+      <a :href="cv.file" :download="`Tanadol_Langputeh_CV_${cv.track.replace(/ /g, '_')}.pdf`" class="btn btn-primary">
         <i class="pi pi-download"></i> Download PDF
       </a>
     </div>
@@ -132,16 +151,17 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
     <!-- ---------- original PDF ---------- -->
     <div v-else class="pdf-frame">
       <object
-        :data="`${profile.resumePdf}#toolbar=0&view=FitH`"
+        :key="cv.file"
+        :data="`${cv.file}#toolbar=0&view=FitH`"
         type="application/pdf"
         class="pdf"
-        aria-label="Tanadol Langputeh CV (PDF)"
-        title="Tanadol Langputeh CV (PDF)"
+        :aria-label="`Tanadol Langputeh CV, ${cv.track} (PDF)`"
+        :title="`Tanadol Langputeh CV, ${cv.track} (PDF)`"
       >
         <div class="fallback">
           <p>This browser can't show PDFs inside the page.</p>
           <div class="fb-actions">
-            <a :href="profile.resumePdf" target="_blank" rel="noopener" class="btn btn-primary">Open the PDF</a>
+            <a :href="cv.file" target="_blank" rel="noopener" class="btn btn-primary">Open the PDF</a>
             <button class="btn btn-ghost" @click="view = 'web'">Read the web version</button>
           </div>
         </div>
@@ -185,6 +205,37 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   border-radius: 999px;
   padding: 0.4rem 0.95rem;
   transition: color 0.2s, background 0.25s var(--ease);
+}
+
+/* which CV: one per internship track */
+.tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.track {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.track:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.track.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
 .switch button.active {
@@ -231,12 +282,32 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 
 .cv-contact .pi {
   width: 1rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
 .cv-contact a:hover {
   color: var(--accent-text);
+}
+
+/* every contact link is at least 24px tall (WCAG 2.2 target size), 44px on touch */
+.cv-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+/* touch: contact links stacked 0.3rem apart are too close to tap reliably */
+@media (pointer: coarse) {
+  .cv-contact {
+    gap: 0;
+  }
+
+  .cv-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 .cv-summary {
@@ -274,7 +345,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 }
 
 .when {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -357,7 +428,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 .more {
   display: inline-block;
   margin-top: 0.6rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -416,6 +487,10 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   }
   .pdf {
     height: 75vh;
+  }
+  .tracks {
+    margin-left: 0;
+    width: 100%;
   }
 }
 
