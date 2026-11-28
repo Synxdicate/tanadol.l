@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { articles } from '../data/articles'
+import { articles, readMinutes } from '../data/articleIndex'
 import { profile } from '../data/profile'
 import ArticleCover from './ArticleCover.vue'
+import { getProgress } from '../data/readingProgress'
 
 const selectedTag = ref('All')
 const allTags = computed(() => ['All', ...new Set(articles.flatMap((a) => a.tags))])
@@ -34,13 +35,19 @@ const formatDate = (iso: string) =>
       </button>
     </div>
 
-    <TransitionGroup name="list" tag="div" class="feed">
+    <TransitionGroup name="list" tag="div" class="feed dim-group">
       <router-link v-for="a in shown" :key="a.slug" :to="`/article/${a.slug}`" class="row">
         <ArticleCover :slug="a.slug" compact class="thumb" />
         <div class="body">
           <div class="meta font-mono">
             <span class="cat">{{ a.course }}</span>
             <time :datetime="a.date">{{ formatDate(a.date) }}</time>
+            <span class="mins">{{ readMinutes(a) }} min read</span>
+            <span v-if="getProgress(a.slug) === 1" class="read-state done"><i class="pi pi-check"></i> Read</span>
+            <span v-else-if="getProgress(a.slug) > 0.05" class="read-state">
+              <span class="read-bar" aria-hidden="true"><span :style="{ width: getProgress(a.slug) * 100 + '%' }"></span></span>
+              {{ Math.round(getProgress(a.slug) * 100) }}% read
+            </span>
           </div>
           <h2 class="title" lang="th">{{ a.title }}</h2>
           <p class="en">{{ a.enTitle }}</p>
@@ -76,7 +83,7 @@ const formatDate = (iso: string) =>
   background: none;
   border: none;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -114,11 +121,38 @@ const formatDate = (iso: string) =>
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.9rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
-.meta time {
+.read-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+
+.read-state .pi {
+  font-size: 0.65rem;
+}
+
+.read-bar {
+  width: 2.5rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.read-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.meta time,
+.meta .mins {
   white-space: nowrap;
 }
 
@@ -205,7 +239,7 @@ const formatDate = (iso: string) =>
 
 .list-enter-active,
 .list-leave-active {
-  transition: all 0.35s var(--ease);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
 }
 .list-enter-from,
 .list-leave-to {

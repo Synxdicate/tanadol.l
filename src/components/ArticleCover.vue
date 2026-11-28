@@ -7,7 +7,8 @@
 //    and ringed dots for the "singular" members the count leaves out
 // Pure SVG in theme colours, so it works in light and dark mode at any size.
 import { computed } from 'vue'
-import { findArticle } from '../data/articles'
+import { findArticle } from '../data/articleIndex'
+import { coverSources, HERO_SIZES, THUMB_SIZES } from '../data/coverImages'
 
 const props = withDefaults(defineProps<{ slug: string; compact?: boolean }>(), { compact: false })
 
@@ -65,13 +66,7 @@ const dots = (() => {
 
 const kind = computed(() => (props.slug.includes('language') ? 'set' : 'math'))
 const image = computed(() => findArticle(props.slug)?.cover)
-// covers in public/articles/covers/ come in three widths (-sm 640, -md 1200, original 1600)
-const srcset = computed(() => {
-  const src = image.value
-  if (!src || !/^\/articles\/covers\/.+\.webp$/.test(src)) return undefined
-  const base = src.replace(/\.webp$/, '')
-  return `${base}-sm.webp 640w, ${base}-md.webp 1200w, ${src} 1600w`
-})
+const sources = computed(() => coverSources(image.value))
 </script>
 
 <template>
@@ -79,9 +74,9 @@ const srcset = computed(() => {
     <img
       v-if="image"
       v-fade-img
-      :src="image"
-      :srcset="srcset"
-      :sizes="compact ? '(max-width: 720px) 92vw, 320px' : '(max-width: 900px) 100vw, 840px'"
+      :src="sources!.src"
+      :srcset="sources!.srcset"
+      :sizes="compact ? THUMB_SIZES : HERO_SIZES"
       alt=""
       class="photo"
       :loading="compact ? 'lazy' : 'eager'"

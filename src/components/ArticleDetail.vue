@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { articles, findArticle } from '../data/articles'
+import { articles, findArticle, readMinutes as readTime } from '../data/articles'
 import ArticleCover from './ArticleCover.vue'
 import { setDescription } from '../router'
+import { getProgress, saveProgress } from '../data/readingProgress'
 
 const route = useRoute()
 const article = computed(() => findArticle(String(route.params.slug)))
@@ -12,16 +13,7 @@ const others = computed(() => articles.filter((a) => a.slug !== article.value?.s
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// reading time: count base characters only (Thai vowel/tone marks don't add reading time),
-// at roughly 900 characters per minute
-const readMinutes = computed(() => {
-  const chars =
-    article.value?.blocks.reduce(
-      (n, b) => n + b.text.replace(/<[^>]+>|[ัิ-ฺ็-๎\s]/g, '').length,
-      0,
-    ) ?? 0
-  return Math.max(1, Math.round(chars / 900))
-})
+const readMinutes = computed(() => (article.value ? readTime(article.value) : 1))
 
 // footnote markers become links to the notes list (and back)
 const linkNotes = (html: string) =>
@@ -46,6 +38,44 @@ onMounted(() => {
 })
 onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
+// ---------- remember where the visitor stopped, and offer to continue from there ----------
+// Measured over the essay text only (not the notes and bibliography underneath).
+const proseEl = () => reader.value?.querySelector<HTMLElement>('.prose') ?? null
+const proseRead = () => {
+  const el = proseEl()
+  if (!el) return 0
+  const r = el.getBoundingClientRect()
+  return Math.min(1, Math.max(0, (window.innerHeight * 0.6 - r.top) / r.height))
+}
+const resumeAt = ref(0)
+let saveTimer = 0
+const onReadScroll = () => {
+  if (resumeAt.value && window.scrollY > 300) resumeAt.value = 0 // started reading: drop the offer
+  clearTimeout(saveTimer)
+  saveTimer = window.setTimeout(() => {
+    const slug = article.value?.slug
+    const f = proseRead()
+    if (slug && f > 0.03) saveProgress(slug, f)
+  }, 400)
+}
+const continueReading = () => {
+  const el = proseEl()
+  const f = resumeAt.value
+  resumeAt.value = 0
+  if (!el) return
+  const top = el.getBoundingClientRect().top + window.scrollY + f * el.offsetHeight - window.innerHeight * 0.6
+  window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+}
+onMounted(() => {
+  const saved = article.value ? getProgress(article.value.slug) : 0
+  if (saved > 0.05 && saved < 1 && window.scrollY < 100) resumeAt.value = saved
+  window.addEventListener('scroll', onReadScroll, { passive: true })
+})
+onUnmounted(() => {
+  window.removeEventListener('scroll', onReadScroll)
+  clearTimeout(saveTimer)
+})
+
 // ---------- reading size (A− / A+), remembered per visitor ----------
 const SIZES = [0.95, 1.08, 1.2, 1.34] // rem
 const sizeIndex = ref(1)
@@ -65,6 +95,20 @@ const setSize = (d: number) => {
 }
 
 // ---------- share / copy link ----------
+const copyText = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    // older browsers / blocked clipboard API: copy through a temporary text field
+    const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true })
+    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    ta.remove()
+  }
+}
+
 const copied = ref(false)
 const share = async () => {
   const url = window.location.origin + window.location.pathname
@@ -77,17 +121,7 @@ const share = async () => {
       /* cancelled: fall back to copying */
     }
   }
-  try {
-    await navigator.clipboard.writeText(url)
-  } catch {
-    // older browsers / blocked clipboard API: copy through a temporary text field
-    const ta = Object.assign(document.createElement('textarea'), { value: url, readOnly: true })
-    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none'
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    ta.remove()
-  }
+  await copyText(url)
   copied.value = true
   setTimeout(() => (copied.value = false), 1800)
 }
@@ -149,6 +183,61 @@ const onDocTap = (e: Event) => {
 }
 onMounted(() => document.addEventListener('pointerdown', onDocTap))
 onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
+
+// ---------- share row at the end of the essay ----------
+const pageUrl = () => window.location.origin + window.location.pathname
+const shareTargets = computed(() => {
+  if (!article.value) return []
+  const url = encodeURIComponent(pageUrl())
+  const text = encodeURIComponent(article.value.title)
+  return [
+    { label: 'LINE', href: `https://social-plugins.line.me/lineit/share?url=${url}` },
+    { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
+    { label: 'X', href: `https://twitter.com/intent/tweet?text=${text}&url=${url}` },
+  ]
+})
+const linkCopied = ref(false)
+const copyLink = async () => {
+  await copyText(pageUrl())
+  linkCopied.value = true
+  window.setTimeout(() => (linkCopied.value = false), 1800)
+}
+
+// ---------- quote: select a passage of the essay → copy it with the title and link ----------
+const quote = ref<{ text: string; x: number; y: number; below: boolean } | null>(null)
+const quoteCopied = ref(false)
+let selTimer = 0
+const onSelection = () => {
+  clearTimeout(selTimer)
+  selTimer = window.setTimeout(() => {
+    const sel = window.getSelection()
+    const text = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, ' ').trim() : ''
+    const prose = reader.value?.querySelector('.prose')
+    if (!sel || text.length < 6 || text.length > 800 || !prose || !reader.value || !prose.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      quote.value = null
+      return
+    }
+    const r = sel.getRangeAt(0).getBoundingClientRect()
+    const host = reader.value.getBoundingClientRect()
+    // phones draw their own copy/select menu above the selection, so ours goes underneath
+    const below = window.matchMedia('(hover: none)').matches || r.top < 90
+    const x = Math.min(Math.max(r.left + r.width / 2 - host.left, 90), host.width - 90)
+    quote.value = { text, x, y: (below ? r.bottom : r.top) - host.top, below }
+    quoteCopied.value = false
+  }, 180)
+}
+const copyQuote = async () => {
+  if (!quote.value || !article.value) return
+  const url = window.location.origin + window.location.pathname
+  await copyText(`“${quote.value.text}”\n— ${article.value.title}\n${url}`)
+  quoteCopied.value = true
+  window.setTimeout(() => (quote.value = null), 1200)
+}
+onMounted(() => document.addEventListener('selectionchange', onSelection))
+onUnmounted(() => {
+  document.removeEventListener('selectionchange', onSelection)
+  clearTimeout(selTimer)
+})
 </script>
 
 <template>
@@ -179,9 +268,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
     <header class="head">
       <div class="meta font-mono">
         <span class="course">{{ article.course }}</span>
-        <span>·</span>
         <time :datetime="article.date">{{ formatDate(article.date) }}</time>
-        <span>·</span>
         <span>{{ readMinutes }} min read</span>
       </div>
       <h1 class="title" lang="th">{{ article.title }}</h1>
@@ -207,6 +294,43 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
         <p v-else v-html="linkNotes(b.text)"></p>
       </template>
     </article>
+
+    <div class="share-row no-print font-mono" role="group" aria-label="Share this essay">
+      <span class="share-label">Share</span>
+      <button class="share-btn" aria-live="polite" @click="copyLink">
+        <i :class="['pi', linkCopied ? 'pi-check' : 'pi-link']"></i> {{ linkCopied ? 'Copied' : 'Copy link' }}
+      </button>
+      <a v-for="t in shareTargets" :key="t.label" :href="t.href" target="_blank" rel="noopener noreferrer" class="share-btn">
+        {{ t.label }} <i class="pi pi-arrow-up-right"></i>
+      </a>
+    </div>
+
+    <!-- continue where you left off -->
+    <Transition name="pop">
+      <div v-if="resumeAt" class="resume-pill no-print" role="status">
+        <button class="resume-go font-mono" @click="continueReading">
+          <i class="pi pi-bookmark-fill"></i> Continue reading · {{ Math.round(resumeAt * 100) }}%
+        </button>
+        <button class="resume-x" aria-label="Start from the beginning" @click="resumeAt = 0">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+    </Transition>
+
+    <!-- quote a selected passage -->
+    <Transition name="pop">
+      <button
+        v-if="quote"
+        :class="['quote-pop font-mono', { below: quote.below }]"
+        :style="{ left: quote.x + 'px', top: quote.y + 'px' }"
+        aria-live="polite"
+        @pointerdown.prevent
+        @click="copyQuote"
+      >
+        <i :class="['pi', quoteCopied ? 'pi-check' : 'pi-copy']"></i>
+        {{ quoteCopied ? 'Copied with link' : 'Copy quote' }}
+      </button>
+    </Transition>
 
     <!-- footnote preview -->
     <Transition name="pop">
@@ -327,6 +451,130 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
   position: relative;
 }
 
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 2.5rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--line);
+}
+
+.share-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-right: 0.4rem;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.share-btn .pi {
+  font-size: 0.65rem;
+}
+
+.share-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.resume-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 130; /* above the cat (110) and the record player (120) */
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 14px 34px var(--shadow);
+}
+
+/* phones: sit above the record player and the cat's walking line */
+@media (max-width: 640px) {
+  .resume-pill {
+    bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.resume-go,
+.resume-x {
+  border: none;
+  background: none;
+  color: var(--bg);
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.resume-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.resume-x {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.resume-go:hover,
+.resume-x:hover {
+  background: color-mix(in srgb, var(--bg) 14%, transparent);
+  opacity: 1;
+}
+
+.quote-pop {
+  position: absolute;
+  z-index: 21;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 28px var(--shadow);
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+.quote-pop.below {
+  transform: translate(-50%, 12px);
+}
+
+.quote-pop:hover {
+  background: var(--accent-text);
+}
+
 .note-pop {
   position: absolute;
   z-index: 20;
@@ -350,7 +598,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
 }
 
 .np-n {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--accent-text);
   padding-top: 0.15rem;
@@ -444,8 +692,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.72rem;
+  gap: 0.3rem 1rem; /* spacing separates the items, so a wrapped line never starts or ends with a dot */
+  font-size: 0.75rem;
   color: var(--muted);
   margin-bottom: 1rem;
 }
@@ -573,7 +821,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', onDocTap))
 }
 
 .author .font-mono {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;

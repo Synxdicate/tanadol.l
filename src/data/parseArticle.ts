@@ -107,3 +107,15 @@ export function parseArticle(slug: string, source: string): Article {
     pdf: fm.pdf || undefined,
   }
 }
+
+// Reading time for Thai prose: ~900 visible characters a minute (tone and vowel marks don't count)
+export const readingMinutes = (blocks: ArticleBlock[]) =>
+  Math.max(1, Math.round(blocks.reduce((n, b) => n + b.text.replace(/<[^>]+>|[ัิ-ฺ็-๎\s]/g, '').length, 0) / 900))
+
+/** what list pages need: everything except the essay text itself */
+export type ArticleMeta = Omit<Article, 'blocks' | 'notes' | 'bibliography'> & { minutes: number }
+
+export const toMeta = (a: Article): ArticleMeta => {
+  const { blocks, notes: _notes, bibliography: _bib, ...meta } = a
+  return { ...meta, minutes: readingMinutes(blocks) }
+}
