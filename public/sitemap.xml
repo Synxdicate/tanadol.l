@@ -10,10 +10,30 @@
   <url><loc>https://tanadol-l.vercel.app/resume</loc></url>
   <url><loc>https://tanadol-l.vercel.app/article/incompleteness-of-mathematics</loc></url>
   <url><loc>https://tanadol-l.vercel.app/article/language-education-and-the-people</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/adjective</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/adverb</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/aes</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/algebra</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/analogy</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/api</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/architecture-1001-x86-64-assembly</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/article</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/aslr</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/assembly</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/bandit</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/big-o-notation</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/binary-exploitation</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/book-of-proof</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/buddhadhamma</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/buffer-overflow</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/building-a-second-brain</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/c</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/calling-conventions</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/can-t-hurt-me</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/ccna</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/ccnp</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/cpp</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/ctf</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-10-ipv4-header</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-11-routing-part-i</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-11-routing-part-ii</loc></url>
@@ -31,13 +51,60 @@
   <url><loc>https://tanadol-l.vercel.app/notes/day-7-ipv4-addressing-part-i</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-8-ipv4-addressing-part-ii</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-9-switch-interfaces</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/deep-work</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/descartes-metaphysics</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/docker</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/dot-product</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/dynamic-memory-allocation</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/eat-that-frog</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/executive-power</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/factoring</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/foil-method</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/function-c</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/gcd</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/geometry</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/git</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/gpg</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/grammar-basics</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/hidden-potential</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/introduction-to-probability</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/layer-2-forwarding</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/learn-a-language-in-9-months</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/learning-from-physics-textbooks</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/lemniscate-of-bernoulli</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/limits-and-continuity-of-functions</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/logic</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/modular</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/monomials</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/nmap</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/normal-distribution</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/overthewire</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/pali</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/part-of-speech</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/perfect-square</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/philosophy</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/phrasal-verbs</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/pre-algebra</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/preposition</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/probability-and-statistics</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/professor-leonard-precal</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/projection</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/pronoun</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/pwndbg</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/python</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/quadric-surface</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/regex</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/relative-clause</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/rsa</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/shellcode</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/stolen-focus</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/stp</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/teaching-logic-critical-thinking</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/tenses</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/the-power-of-output</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/ultralearning</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/vector</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/verb</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/vim</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/wireless</loc></url>
 </urlset>

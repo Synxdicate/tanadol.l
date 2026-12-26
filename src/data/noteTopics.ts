@@ -2,7 +2,7 @@
 import type { Note } from './renderNotes'
 
 // Folders in reading order. A folder missing here still shows up, after these.
-const ORDER = ['Networking/CCNA', 'Networking/CCNP', 'Networking', 'Mathematics', 'Philosophy', 'Learning']
+const ORDER = ['Networking/CCNA', 'Networking/CCNP', 'Networking', 'Security', 'Programming', 'Mathematics', 'Philosophy', 'Learning', 'Learning/Books', 'English/Grammar']
 
 export interface Topic {
   folder: string
@@ -33,7 +33,7 @@ const bare = (s: string) =>
     .replace(/\(?part [\divx]+\)?/g, '')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim()
-const SAYS_NOTHING = /^(commands?|quiz|conclusion|additional practice|เพิ่มเติม|สรุป|)$/
+const SAYS_NOTHING = /^(commands?|quiz|conclusion|additional practice|qna|examples?|quick note|เพิ่มเติม|สรุป|)$/
 
 /** What a note covers: its own headings, or nothing when they only repeat the title. */
 export function covers(n: Pick<Note, 'title' | 'toc'>) {

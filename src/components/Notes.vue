@@ -6,11 +6,14 @@ import notes from 'virtual:notes'
 import NoteGraph from './NoteGraph.vue'
 import NoteRows from './NoteRows.vue'
 import { fullGraph } from '../data/noteGraph'
-import { topics } from '../data/noteTopics'
+import { isIndex, topics } from '../data/noteTopics'
 
 const route = useRoute()
 const large = computed(() => String(route.query.view ?? '').toLowerCase() === 'graph')
-const groups = topics(notes)
+// index notes only repeat these lists
+const groups = topics(notes.filter((n) => !isIndex(n)))
+// enough to see what a topic holds; every topic stays within a short scroll
+const FIRST = 5
 const graph = fullGraph(notes)
 </script>
 
@@ -34,7 +37,11 @@ const graph = fullGraph(notes)
         <h1 class="page-title">Notes</h1>
         <section v-for="g in groups" :key="g.folder" class="topic">
           <h2>{{ g.label }}</h2>
-          <NoteRows :notes="g.notes" />
+          <NoteRows :notes="g.notes.slice(0, FIRST)" />
+          <details v-if="g.notes.length > FIRST" class="rest">
+            <summary>{{ g.notes.length - FIRST }} more</summary>
+            <NoteRows :notes="g.notes.slice(FIRST)" />
+          </details>
         </section>
       </div>
       <aside class="panel" aria-label="Graph of the notes">
@@ -144,6 +151,14 @@ const graph = fullGraph(notes)
   border-top: 1.5px solid color-mix(in srgb, var(--ink) 45%, var(--bg));
 }
 
+.rest summary {
+  padding: 0.7rem 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
 @media (max-width: 1060px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -157,6 +172,10 @@ const graph = fullGraph(notes)
 }
 
 @media (max-width: 799px) {
+  .rest summary {
+    min-height: 44px;
+    align-content: center;
+  }
   .resize {
     width: 44px;
     height: 44px;

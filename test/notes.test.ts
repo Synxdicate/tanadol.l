@@ -45,3 +45,10 @@ test('the folder index comes first and days sort by number', () => {
   const order = renderNotes(['Day 10', 'Day 3', 'Net'].map((t) => note(t, t, ''))).map((n) => n.title)
   assert.deepEqual(order, ['Net', 'Day 3', 'Day 10'])
 })
+
+test('the template around an older note is left out, its content is not', () => {
+  const { html, toc } = renderNotes([note('v', 'Vim', '2024-07-01\nstatus: \nTags: [[X]]\n\n# Vim\ntext <u>here</u>\n\n## QnA\n\n\n---\n**Reference**\n')])[0]
+  assert.equal(html.trim(), '<p>text here</p>')
+  assert.deepEqual(toc, [])
+  assert.match(one('intro\n\n---\n**Reference**\nhttps://a.example').html, /Reference/)
+})

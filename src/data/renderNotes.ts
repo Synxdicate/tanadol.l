@@ -42,6 +42,14 @@ export const parseNote = ({ slug, raw }: NoteSource): NoteMeta & { body: string 
   }
 }
 
+/** Older notes were made from a template: a date, status and tags on top, the title again, and empty closing sections. */
+export const withoutTemplate = (body: string, title: string) =>
+  body
+    .replace(/^\s*(?:\d{4}-\d{2}-\d{2}[ \t]*(?:\n|$))?(?:\s*(?:status|tags):.*(?:\n|$))*/i, '')
+    .replace(/^\s*# +(.*)\n/, (line, h: string) => (h.trim().toLowerCase() === title.toLowerCase() ? '' : line))
+    .replace(/\s*\*\*Reference\*\*\s*$/, '')
+    .replace(/(?:\s*\n(?:---|#+ (?:QnA|Relevant)?)[ \t]*)+\s*$/, '')
+
 // Obsidian keeps single line breaks and turns bare URLs into links
 const md = new MarkdownIt({ breaks: true, linkify: true })
 const esc = md.utils.escapeHtml
@@ -54,7 +62,8 @@ md.inline.ruler.before('escape', 'math', (state, silent) => {
   const m = /^\$\$([\s\S]+?)\$\$|^\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/.exec(state.src.slice(state.pos))
   if (!m) return false
   if (!silent) {
-    state.push('html_inline', '', 0).content = katex.renderToString(m[1] ?? m[2], {
+    // Obsidian's MathJax also takes a_\\vec{b} without braces
+    state.push('html_inline', '', 0).content = katex.renderToString((m[1] ?? m[2]).replace(/([_^])(\\(?:vec|bar)\{[^{}]*\})/g, '$1{$2}'), {
       displayMode: m[1] !== undefined,
       output: 'mathml',
       throwOnError: false,
@@ -132,7 +141,7 @@ export function renderNotes(sources: NoteSource[], images: string[] = []): Note[
     const links = new Set<string>()
     const env = { bySlugTitle, images: new Set(images), links } satisfies Env as never
     // the only raw HTML the notes use
-    const tokens = md.parse(body.replace(/<\/?center>|<br\s*\/?>/g, ''), env)
+    const tokens = md.parse(withoutTemplate(body, meta.title).replace(/<\/?(?:center|u)>|<br\s*\/?>/g, '').replace(/^(\s*- )\[ \] /gm, '$1☐ '), env)
     const toc: Note['toc'] = []
     const seen = new Map<string, number>()
     // the page title is the h1, so the note's own headings start at h2
