@@ -1,0 +1,150 @@
+/* ---------- the note itself ---------- */
+.note-body {
+  margin-top: 1.75rem;
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--ink-2);
+  overflow-wrap: break-word;
+}
+
+.note-body h2,
+.note-body h3,
+.note-body h4,
+.note-body h5 {
+  margin: 2.2rem 0 0.7rem;
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 600;
+  scroll-margin-top: 84px;
+}
+
+.note-body h2 {
+  font-size: 1.3rem;
+}
+
+.note-body h3 {
+  font-size: 1.1rem;
+}
+
+.note-body h4,
+.note-body h5 {
+  font-size: 1rem;
+}
+
+.note-body p,
+.note-body ul,
+.note-body ol {
+  margin: 0 0 1rem;
+}
+
+.note-body ul,
+.note-body ol {
+  padding-left: 1.4rem;
+}
+
+.note-body li > ul,
+.note-body li > ol {
+  margin-bottom: 0;
+}
+
+.note-body a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note-body code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-family: var(--font-mono), var(--font-sans);
+  font-size: 0.88em;
+}
+
+.note-body pre {
+  margin: 0 0 1.2rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.note-body pre code {
+  padding: 0;
+  background: none;
+}
+
+.note-body blockquote {
+  margin: 0 0 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--line);
+  color: var(--ink-3);
+}
+
+.note-body blockquote p {
+  margin: 0;
+}
+
+.note-body hr {
+  margin: 1.8rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.note-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.note-body .table-scroll {
+  margin: 0 0 1.2rem;
+  overflow-x: auto;
+}
+
+.note-body table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.note-body th,
+.note-body td {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.note-body math[display='block'] {
+  margin: 0.8rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.note-body .code {
+  position: relative;
+}
+
+.note-body .copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.note-body .copy:hover {
+  color: var(--ink);
+}
