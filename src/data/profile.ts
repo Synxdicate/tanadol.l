@@ -8,12 +8,7 @@ export const profile = {
   role: 'Cybersecurity Student · Security & Software',
   location: 'Khon Kaen, Thailand',
   email: 'tanadol.l@kkumail.com',
-  // one CV per internship track; the first is the default download
-  resumes: [
-    { track: 'IT Risk', file: '/resumes/tanadol_langputeh-CV-IT-Risk.pdf' },
-    { track: 'Software Engineer', file: '/resumes/tanadol_langputeh-CV-Software-Engineer.pdf' },
-    { track: 'QA', file: '/resumes/tanadol_langputeh-CV-QA.pdf' },
-  ],
+  resume: '/resumes/Tanadol-Langputeh_CV.pdf',
   lookingFor: ['IT Risk', 'Software Engineering', 'QA'],
   summary:
     'Third-year Cybersecurity student at Khon Kaen University seeking an internship in IT risk, software engineering or QA. 3+ years of CTF and hands-on web/API and network penetration testing, and builds full-stack projects in Vue.js, Express, Go and Python.',

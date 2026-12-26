@@ -1,14 +1,11 @@
 <script setup lang="ts">
 // Resume: a readable web version built from src/data/profile.ts (works on every phone,
 // prints cleanly, indexable), with a switch to the original PDF.
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { awards, certifications, education, leadership, profile, projects, skills } from '../data/profile'
 
 // the original PDF first; phones open the web version since a scaled-down PDF page is unreadable there
 const view = ref<'web' | 'pdf'>(window.matchMedia('(max-width: 640px)').matches ? 'web' : 'pdf')
-// one CV per internship track (IT Risk / Software Engineer / QA)
-const track = ref(0)
-const cv = computed(() => profile.resumes[track.value]!)
 const featured = projects.filter((p) => p.featured)
 const topAwards = awards.slice(0, 8)
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -18,10 +15,6 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   <div class="page resume">
     <header class="page-header no-print">
       <h1 class="page-title">Resume</h1>
-      <p class="page-subtitle">
-        Looking for an internship in {{ profile.lookingFor.join(', ').replace(/, ([^,]*)$/, ' or $1') }}. Read it
-        here, or pick the PDF written for your role.
-      </p>
     </header>
 
     <div class="bar no-print">
@@ -33,19 +26,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
           <i class="pi pi-align-left"></i> Web
         </button>
       </div>
-      <div class="tracks" role="radiogroup" aria-label="CV version">
-        <button
-          v-for="(r, i) in profile.resumes"
-          :key="r.track"
-          role="radio"
-          :aria-checked="track === i"
-          :class="['track', { active: track === i }]"
-          @click="track = i"
-        >
-          {{ r.track }}
-        </button>
-      </div>
-      <a :href="cv.file" :download="`Tanadol_Langputeh_CV_${cv.track.replace(/ /g, '_')}.pdf`" class="btn btn-primary">
+      <a :href="profile.resume" download class="btn btn-primary">
         <i class="pi pi-download"></i> Download PDF
       </a>
     </div>
@@ -57,7 +38,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
           <h2 class="cv-name">{{ profile.name }}</h2>
           <p class="cv-role">{{ profile.role }}</p>
         </div>
-        <ul class="cv-contact font-mono">
+        <ul class="cv-contact">
           <li><i class="pi pi-map-marker"></i> {{ profile.location }}</li>
           <li><i class="pi pi-envelope"></i> <a :href="`mailto:${profile.email}`">{{ profile.email }}</a></li>
           <li>
@@ -78,7 +59,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
         <div v-for="e in education" :key="e.school" class="item">
           <div class="item-top">
             <strong>{{ e.school }}</strong>
-            <span class="when font-mono">{{ e.period }}</span>
+            <span class="when">{{ e.period }}</span>
           </div>
           <div class="item-sub">{{ e.degree }} · GPA {{ e.gpa }}</div>
           <p class="item-note">{{ e.note }}</p>
@@ -99,12 +80,12 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
         <h3>Competitions</h3>
         <ul class="awards">
           <li v-for="a in topAwards" :key="a.title">
-            <span class="when font-mono">{{ a.year }}</span>
+            <span class="when">{{ a.year }}</span>
             <span class="a-title">{{ a.title }}</span>
             <span class="a-result">{{ a.result }}</span>
           </li>
         </ul>
-        <router-link v-if="awards.length > topAwards.length" to="/about" class="more font-mono no-print">
+        <router-link v-if="awards.length > topAwards.length" to="/about" class="more no-print">
           All {{ awards.length }} results →
         </router-link>
       </section>
@@ -114,7 +95,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
         <div v-for="p in featured" :key="p.name" class="item">
           <div class="item-top">
             <strong>{{ p.name }}</strong>
-            <span class="when font-mono">{{ p.stack.join(' · ') }}</span>
+            <span class="when">{{ p.stack.join(' · ') }}</span>
           </div>
           <div class="item-sub">{{ p.kind }}</div>
           <ul class="points">
@@ -128,7 +109,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
         <div v-for="l in leadership" :key="l.title" class="item">
           <div class="item-top">
             <strong>{{ l.title }}</strong>
-            <span class="when font-mono">{{ l.year }}</span>
+            <span class="when">{{ l.year }}</span>
           </div>
           <div class="item-sub">{{ l.role }}</div>
           <ul class="points">
@@ -141,7 +122,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
         <h3>Certifications</h3>
         <ul class="certs">
           <li v-for="c in certifications" :key="c.name">
-            <span class="when font-mono">{{ c.year }}</span>
+            <span class="when">{{ c.year }}</span>
             <span>{{ c.name }} <span class="muted">— {{ c.issuer }}</span></span>
           </li>
         </ul>
@@ -151,17 +132,16 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
     <!-- ---------- original PDF ---------- -->
     <div v-else class="pdf-frame">
       <object
-        :key="cv.file"
-        :data="`${cv.file}#toolbar=0&view=FitH`"
+        :data="`${profile.resume}#toolbar=0&view=FitH`"
         type="application/pdf"
         class="pdf"
-        :aria-label="`Tanadol Langputeh CV, ${cv.track} (PDF)`"
-        :title="`Tanadol Langputeh CV, ${cv.track} (PDF)`"
+        aria-label="Tanadol Langputeh CV (PDF)"
+        title="Tanadol Langputeh CV (PDF)"
       >
         <div class="fallback">
           <p>This browser can't show PDFs inside the page.</p>
           <div class="fb-actions">
-            <a :href="cv.file" target="_blank" rel="noopener" class="btn btn-primary">Open the PDF</a>
+            <a :href="profile.resume" target="_blank" rel="noopener" class="btn btn-primary">Open the PDF</a>
             <button class="btn btn-ghost" @click="view = 'web'">Read the web version</button>
           </div>
         </div>
@@ -187,7 +167,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 .switch {
   display: inline-flex;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   background: var(--card);
 }
@@ -202,40 +182,8 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   color: var(--muted);
   background: none;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 0.4rem 0.95rem;
-  transition: color 0.2s, background 0.25s var(--ease);
-}
-
-/* which CV: one per internship track */
-.tracks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-left: auto;
-}
-
-.track {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.4rem 0.85rem;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-
-.track:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.track.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
 }
 
 .switch button.active {
@@ -276,13 +224,13 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   padding: 0;
   display: grid;
   gap: 0.3rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--ink-3);
 }
 
 .cv-contact .pi {
   width: 1rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -322,11 +270,9 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 
 .cv-sec h3 {
   margin: 0 0 0.9rem;
-  font-family: var(--font-pixel);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--accent-text);
   padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--line);
@@ -345,7 +291,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 }
 
 .when {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -428,7 +374,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 .more {
   display: inline-block;
   margin-top: 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -439,10 +385,9 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 /* ---------- PDF ---------- */
 .pdf-frame {
   background: #fff;
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 40px 80px -20px var(--shadow);
 }
 
 .pdf {
@@ -487,10 +432,6 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   }
   .pdf {
     height: 75vh;
-  }
-  .tracks {
-    margin-left: 0;
-    width: 100%;
   }
 }
 
