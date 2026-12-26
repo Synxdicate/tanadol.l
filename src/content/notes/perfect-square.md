@@ -2,6 +2,7 @@
 title: Perfect Square
 folder: Mathematics
 tags: mathematics
+written: 2024-07-22
 ---
 2024-07-22
 status: 

@@ -2,6 +2,7 @@
 title: Monomials
 folder: Mathematics
 tags: mathematics
+written: 2024-07-12
 ---
 2024-07-12
 status: 

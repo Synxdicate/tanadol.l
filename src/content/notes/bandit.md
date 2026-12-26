@@ -2,6 +2,7 @@
 title: Bandit
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 command
 `du -h <path>`

@@ -2,6 +2,7 @@
 title: Day 7 IPv4 Addressing (Part I)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-11
 ---
 # IPv4 Addressing
 - dotted decimal & binary

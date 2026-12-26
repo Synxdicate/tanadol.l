@@ -2,6 +2,7 @@
 title: Day 10 IPv4 Header
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-17
 ---
 # IPv4 Header
 

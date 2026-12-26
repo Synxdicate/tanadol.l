@@ -2,6 +2,7 @@
 title: ASLR
 folder: Security
 tags: security
+written: 2024-11-10
 ---
 2024-11-10
 

@@ -2,6 +2,7 @@
 title: การสอนตรรกะวิทยาเพื่อการคิดเชิงวิพากษ์
 folder: Philosophy
 tags: philosophy, logic
+updated: 2026-12-26
 ---
 **เป้าหมายของตรรกะวิทยาในแขนงปรัชญา**
 1. ฝึกการแปลง informal logic -> formal logic(รูปแบบสัญลักษณ์)

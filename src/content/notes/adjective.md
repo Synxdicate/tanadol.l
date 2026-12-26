@@ -2,6 +2,7 @@
 title: Adjective
 folder: English/Grammar
 tags: english
+written: 2024-07-27
 ---
 2024-07-27
 status: 

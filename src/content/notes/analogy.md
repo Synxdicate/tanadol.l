@@ -2,6 +2,7 @@
 title: Analogy
 folder: Philosophy
 tags: philosophy, logic
+updated: 2026-12-16
 ---
 มีด้วยกัน 2 แบบ
 1. อ้างเพื่อให้เห็นภาพ

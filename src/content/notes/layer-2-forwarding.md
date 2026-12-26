@@ -2,6 +2,7 @@
 title: Layer 2 Forwarding
 folder: Networking/CCNP
 tags: ccnp, networking
+updated: 2026-08-19
 ---
 # Collision Domains
 เวลา network device จะส่งข้อมูล แล้วส่งพร้อมกันจะเกิดการชน data collision เกี่ยวข้องกับ CSMA/CD

@@ -301,7 +301,7 @@ const connect = [
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0.45rem;
   min-height: 100%;
 }
@@ -312,7 +312,6 @@ const connect = [
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  margin-bottom: auto;
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent-text);

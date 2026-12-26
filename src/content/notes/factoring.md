@@ -2,6 +2,7 @@
 title: Factoring
 folder: Mathematics
 tags: mathematics
+updated: 2026-12-26
 ---
 2024-07-11
 ## สูตรการแยกตัวประกอบสมการพหุนาม
@@ -9,7 +10,7 @@ ver.English
 $$(a+b)^2=a^2+2ab+b^2\newline$$
 $$(a-b)^2=a^2-2ab+b^2$$
 $$a^2-b^2=(a+b)(a-b)$$
-$$(a\pm b)^3=a^3\mp 3a^2b\pm 3ab^2\mp b^3$$
+$$(a\pm b)^3=a^3\pm 3a^2b+3ab^2\pm b^3$$
 $$a^3\pm b^3=(a\pm b)(a^2\mp ab+b^2)$$
 $$(a+b+c)^2=a^2+b^2+c^2+2(ab+bc+ca)$$
 ### ผลต่างกำลัง 2

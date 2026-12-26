@@ -2,6 +2,7 @@
 title: Day 13 Subnetting (Part I)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-21
 ---
 # Subnetting (Part I)
 ![[p13.1.png]]

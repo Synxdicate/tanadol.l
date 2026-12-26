@@ -3,6 +3,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import notes from 'virtual:notes'
+import { loadBody, noteBody } from '../data/noteBodies'
 import { isIndex } from '../data/noteTopics'
 
 const WIDTH = 340
@@ -14,7 +15,7 @@ const slug = ref('')
 const place = ref({ left: '0', top: '0' })
 const note = computed(() => notes.find((n) => n.slug === slug.value))
 // the ids already belong to the page underneath
-const html = computed(() => note.value?.html.replace(/ id="[^"]*"/g, '') ?? '')
+const html = computed(() => noteBody(slug.value).replace(/ id="[^"]*"/g, ''))
 
 let timer = 0
 let link: Element | null = null
@@ -23,9 +24,11 @@ const hide = () => {
   link = null
   slug.value = ''
 }
-const show = (a: Element) => {
+const show = async (a: Element) => {
   const n = notes.find((x) => x.slug === a.getAttribute('href')?.slice(7).split('#')[0])
   if (!a.isConnected || !n || isIndex(n) || n.slug === route.params.slug) return
+  await loadBody(n.slug).catch(() => {})
+  if (a !== link || !a.isConnected || !noteBody(n.slug)) return // the pointer has moved on
   const r = a.getBoundingClientRect()
   const panel = a.closest('.panel')?.getBoundingClientRect()
   // beside the panel, so the graph stays in view; under the link (or above it) elsewhere

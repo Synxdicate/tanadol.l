@@ -2,6 +2,7 @@
 title: (อว ๑๑) อภิปรัชญาของเดส์การ์ตส์ สมภาร พรมทา
 folder: Philosophy
 tags: philosophy
+updated: 2026-04-22
 ---
 แนวคิดของ René Descartes
 - Empiricism - ประสบการณ์นิยม

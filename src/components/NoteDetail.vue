@@ -7,6 +7,7 @@ import NoteGraph from './NoteGraph.vue'
 import NoteRows from './NoteRows.vue'
 import { localGraph } from '../data/noteGraph'
 import { isIndex } from '../data/noteTopics'
+import { noteBody } from '../data/noteBodies'
 import { noteText } from '../data/noteText'
 
 const route = useRoute()
@@ -18,6 +19,13 @@ const toc = computed(() => (index.value ? [] : (note.value?.toc ?? [])).filter((
 
 // a note that only lists its folder shows that list with what each note covers
 const index = computed(() => !!note.value && isIndex(note.value))
+
+const changed = computed(() => {
+  const date = note.value?.updated ?? note.value?.written
+  if (!date || index.value) return
+  const text = new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  return { date, text, label: note.value?.updated ? 'Updated' : 'Written' }
+})
 
 // notes before and after this one in its folder
 const siblings = computed(() => notes.filter((n) => n.folder === note.value?.folder))
@@ -44,6 +52,10 @@ watchEffect(() => {
   if (note.value) setDescription(noteText(note.value))
 })
 
+// a wide drawing at its full size
+const large = ref<HTMLDialogElement | null>(null)
+watch(() => route.params.slug, () => large.value?.close())
+
 // links inside the note's HTML change page without a reload
 const onClick = (e: MouseEvent) => {
   const copy = (e.target as Element).closest('.copy')
@@ -56,6 +68,12 @@ const onClick = (e: MouseEvent) => {
       },
       () => {},
     )
+    return
+  }
+  const enlarge = (e.target as Element).closest('.enlarge')
+  if (enlarge) {
+    large.value!.querySelector('.canvas')!.replaceChildren(enlarge.parentElement!.querySelector('svg')!.cloneNode(true))
+    large.value!.showModal()
     return
   }
   const a = (e.target as Element).closest('a')
@@ -71,8 +89,9 @@ const onClick = (e: MouseEvent) => {
     <article v-if="note" class="note">
       <p class="crumb"><router-link to="/notes">Notes</router-link> / {{ note.folder.split('/').join(' / ') }}</p>
       <h1 class="page-title" lang="th">{{ note.title }}</h1>
+      <p v-if="changed" class="changed">{{ changed.label }} <time :datetime="changed.date">{{ changed.text }}</time></p>
       <NoteRows v-if="index" :notes="siblings" class="rows" />
-      <div v-else class="note-body" lang="th" @click="onClick" v-html="note.html"></div>
+      <div v-else class="note-body" lang="th" @click="onClick" v-html="noteBody(note.slug)"></div>
       <nav v-if="previous || next" class="steps" aria-label="Previous and next note">
         <router-link v-if="previous" :to="`/notes/${previous.slug}`"><span>Previous</span>{{ previous.title }}</router-link>
         <router-link v-if="next" :to="`/notes/${next.slug}`" class="next"><span>Next</span>{{ next.title }}</router-link>
@@ -83,6 +102,11 @@ const onClick = (e: MouseEvent) => {
       <p class="page-subtitle">It may have been renamed or unpublished.</p>
       <p><router-link to="/notes" class="all">See all notes</router-link></p>
     </div>
+
+    <dialog ref="large" class="large" aria-label="Drawing at full size">
+      <button type="button" class="close" aria-label="Close" title="Close" @click="large?.close()"><i class="pi pi-times"></i></button>
+      <div class="canvas" tabindex="0"></div>
+    </dialog>
 
     <aside v-if="note" class="panel" aria-label="About this note">
       <section>
@@ -138,6 +162,52 @@ const onClick = (e: MouseEvent) => {
 .crumb {
   margin: 0 0 0.4rem;
   font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.large {
+  width: calc(100vw - 2rem);
+  max-width: none;
+  height: calc(100dvh - 2rem);
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.large::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.large .canvas {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding-top: 4rem;
+  overflow: auto;
+}
+
+.large .canvas :deep(svg) {
+  margin: auto;
+}
+
+.large .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.changed {
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
   color: var(--muted);
 }
 

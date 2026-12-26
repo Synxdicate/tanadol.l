@@ -2,6 +2,7 @@
 title: Algebra
 folder: Mathematics
 tags: mathematics
+updated: 2025-06-02
 ---
 sum of `+`
 difference of `-`

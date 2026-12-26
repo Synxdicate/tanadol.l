@@ -2,6 +2,7 @@
 title: Wireless
 folder: Networking
 tags: networking
+updated: 2026-03-21
 ---
 **EIR** = IMEI number
 **AuC** = SIM(subscriber identity module)

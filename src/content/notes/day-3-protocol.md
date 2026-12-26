@@ -2,6 +2,7 @@
 title: Day 3 Protocol
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-17
 ---
 **protocol** คือกฎการคุยกันอ่ะ
 **IEEE**

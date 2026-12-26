@@ -2,6 +2,7 @@
 title: calling conventions
 folder: Programming
 tags: programming
+updated: 2025-06-02
 ---
 กฎที่กำหนดการ call function วิธีที่ function จะรับ parameter จาก caller มายังไง ละก็วิธีการ return value จะทำด้วยวิธีไหน
 1. argument passing

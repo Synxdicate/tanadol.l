@@ -2,6 +2,7 @@
 title: cpp
 folder: Programming
 tags: programming
+updated: 2025-06-02
 ---
 tuple - grouping diff type
 ```cpp

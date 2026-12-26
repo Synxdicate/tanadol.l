@@ -1,11 +1,12 @@
 import { defineConfig, type Connect, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { GET as api } from './api/index'
 import { parseArticle, toMeta, type ArticleMeta } from './src/data/parseArticle'
 import { noteText } from './src/data/noteText'
-import { parseNote, renderNotes } from './src/data/renderNotes'
+import { parseNote, renderNotes, type Note } from './src/data/renderNotes'
+import { isIndex, splitDay } from './src/data/noteTopics'
 import { PAGES, SITE, tabTitle } from './src/data/pages'
 
 const ESSAYS = resolve(__dirname, 'src/content/articles')
@@ -48,21 +49,53 @@ const noteSources = () =>
   readdirSync(NOTES)
     .filter((f) => f.endsWith('.md'))
     .map((f) => ({ slug: f.replace(/\.md$/, ''), raw: readFileSync(resolve(NOTES, f), 'utf8') }))
-const readNotes = () => renderNotes(noteSources(), existsSync(NOTE_IMAGES) ? readdirSync(NOTE_IMAGES) : [])
+const drawings = () =>
+  Object.fromEntries(
+    readdirSync(NOTES)
+      .filter((f) => f.endsWith('.svg'))
+      .map((f) => [f, readFileSync(resolve(NOTES, f), 'utf8')]),
+  )
+// rendered once, and again only when a file changed
+let rendered: { key: string; notes: Note[] } | undefined
+const readNotes = () => {
+  const key = readdirSync(NOTES).map((f) => f + statSync(resolve(NOTES, f)).mtimeMs).join()
+  if (rendered?.key !== key)
+    rendered = { key, notes: renderNotes(noteSources(), existsSync(NOTE_IMAGES) ? readdirSync(NOTE_IMAGES) : [], drawings()) }
+  return rendered.notes
+}
 
-// `virtual:notes`: the published Obsidian notes as HTML (loaded by the notes pages only).
-// `virtual:note-index`: the same list without the text, for the search palette.
+// The published Obsidian notes, in parts, so that opening one note does not download them all:
+//   virtual:note-index     title, folder and tags, for the search palette
+//   virtual:notes          the same with headings, dates and links, for the notes pages
+//   virtual:note-topics    the topics Home introduces, with a few titles each
+//   virtual:note-text      the plain text, for the search box in the notes pages
+//   virtual:note-bodies    one import per note, each giving the HTML of that note
+const HOME_TOPICS = ['IT Risk', 'Security', 'Programming', 'Networking/CCNA']
+
 function notes(): Plugin {
-  const ids = ['virtual:notes', 'virtual:note-index']
+  const parts: Record<string, () => string> = {
+    'note-index': () => json(readNotes().map(({ slug, title, folder, tags }) => ({ slug, title, folder, tags }))),
+    notes: () => json(readNotes().map(({ html: _html, text: _text, ...entry }) => entry)),
+    'note-topics': () =>
+      json(
+        HOME_TOPICS.map((folder) => {
+          const all = readNotes().filter((n) => n.folder === folder && !isIndex(n))
+          return { label: folder.split('/').pop(), count: all.length, notes: all.slice(0, 4).map((n) => ({ slug: n.slug, title: splitDay(n.title).name })) }
+        }).filter((t) => t.count),
+      ),
+    'note-text': () => json(Object.fromEntries(readNotes().map((n) => [n.slug, n.text]))),
+    'note-bodies': () => `export default {${readNotes().map((n) => `${JSON.stringify(n.slug)}: () => import('virtual:note-body/${n.slug}')`)}}`,
+  }
+  const json = (data: unknown) => `export default ${JSON.stringify(data)}`
   return {
     name: 'notes',
-    resolveId: (id) => (ids.includes(id) ? '\0' + id : undefined),
+    resolveId: (id) => (id.startsWith('virtual:note-body/') || Object.hasOwn(parts, id.replace(/^virtual:/, '')) ? '\0' + id : undefined),
     load(id) {
-      if (!ids.includes(id.slice(1)) || id[0] !== '\0') return
+      if (!id.startsWith('\0virtual:note')) return
       for (const f of readdirSync(NOTES)) this.addWatchFile(resolve(NOTES, f))
-      const all = readNotes()
-      const data = id.endsWith('index') ? all.map(({ slug, title, folder, tags }) => ({ slug, title, folder, tags })) : all
-      return `export default ${JSON.stringify(data)}`
+      const name = id.slice('\0virtual:'.length)
+      const slug = name.match(/^note-body\/(.+)/)?.[1]
+      return slug ? json(readNotes().find((n) => n.slug === slug)?.html) : parts[name]?.()
     },
   }
 }

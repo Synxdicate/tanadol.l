@@ -2,6 +2,7 @@
 title: Architecture 1001 x86-64 Assembly
 folder: Programming
 tags: programming
+updated: 2025-06-02
 ---
 # data type
 - Bit.

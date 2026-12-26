@@ -2,6 +2,7 @@
 title: บาลี
 folder: Learning/Books
 tags: books
+updated: 2025-06-02
 ---
 1. ตัวโดด ๆ ออกเสียง อะ
 2. พินทุ `จุด\.`  

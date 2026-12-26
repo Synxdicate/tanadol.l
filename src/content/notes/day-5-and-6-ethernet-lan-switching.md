@@ -2,6 +2,7 @@
 title: Day 5&6 Ethernet LAN Switching
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-17
 ---
 # Ethernet LAN Switching (Part 1)
 

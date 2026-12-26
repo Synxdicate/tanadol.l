@@ -1,16 +1,16 @@
 // How the notes are grouped and introduced on /notes and in the list beside each note.
-import type { Note } from './renderNotes'
+import type { NoteEntry } from './renderNotes'
 
 // Folders in reading order. A folder missing here still shows up, after these.
-const ORDER = ['Networking/CCNA', 'Networking/CCNP', 'Networking', 'Security', 'Programming', 'Mathematics', 'Philosophy', 'Learning', 'Learning/Books', 'English/Grammar']
+const ORDER = ['Networking/CCNA', 'Networking/CCNP', 'Networking', 'Security', 'IT Risk', 'Programming', 'Mathematics', 'Philosophy', 'Learning', 'Learning/Books', 'English/Grammar']
 
 export interface Topic {
   folder: string
   label: string
-  notes: Note[]
+  notes: NoteEntry[]
 }
 
-export function topics(notes: Note[]): Topic[] {
+export function topics(notes: NoteEntry[]): Topic[] {
   const rank = (f: string) => (ORDER.includes(f) ? ORDER.indexOf(f) : ORDER.length)
   return [...new Set(notes.map((n) => n.folder))]
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
@@ -18,7 +18,7 @@ export function topics(notes: Note[]): Topic[] {
 }
 
 /** A note that only lists the others in its folder. */
-export const isIndex = (n: Pick<Note, 'title' | 'folder'>) => n.folder.split('/').pop() === n.title
+export const isIndex = (n: Pick<NoteEntry, 'title' | 'folder'>) => n.folder.split('/').pop() === n.title
 
 /** "Day 13 Subnetting (Part I)" → day "13", name "Subnetting (Part I)" */
 export const splitDay = (title: string) => {
@@ -36,7 +36,7 @@ const bare = (s: string) =>
 const SAYS_NOTHING = /^(commands?|quiz|conclusion|additional practice|qna|examples?|quick note|เพิ่มเติม|สรุป|)$/
 
 /** What a note covers: its own headings, or nothing when they only repeat the title. */
-export function covers(n: Pick<Note, 'title' | 'toc'>) {
+export function covers(n: Pick<NoteEntry, 'title' | 'toc'>) {
   const title = bare(n.title)
   const heads = [...new Set(n.toc.map((t) => t.text))].filter((t) => !SAYS_NOTHING.test(bare(t)) && !title.includes(bare(t)))
   return heads.slice(0, 5).join(', ')

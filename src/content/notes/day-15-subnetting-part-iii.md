@@ -2,6 +2,7 @@
 title: Day 15 Subnetting (Part III)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-18
 ---
 # VLSM
 variable-length subnet mask

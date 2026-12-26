@@ -2,6 +2,7 @@
 title: Limits and continuity of functions
 folder: Mathematics
 tags: mathematics
+written: 2024-07-09
 ---
 2024-07-09
 status: #incomplete 

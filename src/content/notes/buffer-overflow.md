@@ -2,6 +2,7 @@
 title: Buffer Overflow
 folder: Security
 tags: security
+written: 2024-10-30
 ---
 2024-10-30
 status: 

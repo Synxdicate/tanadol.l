@@ -8,6 +8,9 @@ export interface NoteMeta {
   title: string
   folder: string
   tags: string[]
+  /** when the text last changed, or the day written on an older note (yyyy-mm-dd) */
+  updated?: string
+  written?: string
 }
 
 export interface Note extends NoteMeta {
@@ -19,6 +22,9 @@ export interface Note extends NoteMeta {
   backlinks: string[]
 }
 
+/** A note as the lists and the graph know it; its HTML and text are loaded apart. */
+export type NoteEntry = Omit<Note, 'html' | 'text'>
+
 export interface NoteSource {
   slug: string
   raw: string
@@ -27,6 +33,7 @@ export interface NoteSource {
 interface Env {
   bySlugTitle: Map<string, string>
   images: Set<string>
+  drawings: Record<string, string>
   links: Set<string>
 }
 
@@ -38,6 +45,8 @@ export const parseNote = ({ slug, raw }: NoteSource): NoteMeta & { body: string 
     title: field('title') || slug,
     folder: field('folder'),
     tags: field('tags').split(',').map((t) => t.trim()).filter(Boolean),
+    updated: field('updated') || undefined,
+    written: field('written') || undefined,
     body,
   }
 }
@@ -54,6 +63,7 @@ export const withoutTemplate = (body: string, title: string) =>
 const md = new MarkdownIt({ breaks: true, linkify: true })
 const esc = md.utils.escapeHtml
 const COPY = '<button type="button" class="copy">Copy</button>'
+const ENLARGE = '<button type="button" class="enlarge">Enlarge</button>'
 // stands in for a picture that is not published (course slides), until the page is put together
 const NO_IMAGE = '<!--no image-->'
 
@@ -83,7 +93,12 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
     const [, embed, target, heading, label] = m
     const name = target.trim().split('/').pop() ?? ''
     const out = state.push('html_inline', '', 0)
-    if (embed) {
+    if (embed && env.drawings[name]) {
+      // a drawing wider than the text column can be opened at full size
+      const svg = env.drawings[name].trim()
+      const wide = Number(svg.match(/ width="([\d.]+)"/)?.[1]) > 620
+      out.content = `<span class="sketch">${svg}${wide ? ENLARGE : ''}</span>`
+    } else if (embed) {
       const file = name.replace(/\.\w+$/, '.webp')
       out.content = env.images.has(file)
         ? `<img src="/notes/${encodeURIComponent(file)}" alt="${esc(name.replace(/\.\w+$/, '').replace(/-/g, ' '))}" loading="lazy">`
@@ -121,6 +136,7 @@ const headingId = (s: string) =>
 const plain = (html: string) =>
   html
     .replaceAll(COPY, ' ')
+    .replaceAll(ENLARGE, ' ')
     .replace(/<annotation[\s\S]*?<\/annotation>/g, '')
     // a formula is one word, not one word per symbol
     .replace(/<math[\s\S]*?<\/math>/g, (m) => m.replace(/<[^>]+>/g, ''))
@@ -132,14 +148,14 @@ const plain = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-export function renderNotes(sources: NoteSource[], images: string[] = []): Note[] {
+export function renderNotes(sources: NoteSource[], images: string[] = [], drawings: Record<string, string> = {}): Note[] {
   const parsed = sources.map(parseNote)
   const bySlugTitle = new Map(parsed.map((n) => [n.title.toLowerCase(), n.slug]))
   const linksFrom = new Map<string, Set<string>>()
 
   const notes = parsed.map(({ body, ...meta }) => {
     const links = new Set<string>()
-    const env = { bySlugTitle, images: new Set(images), links } satisfies Env as never
+    const env = { bySlugTitle, images: new Set(images), drawings, links } satisfies Env as never
     // the only raw HTML the notes use
     const tokens = md.parse(withoutTemplate(body, meta.title).replace(/<\/?(?:center|u)>|<br\s*\/?>/g, '').replace(/^(\s*- )\[ \] /gm, '$1☐ '), env)
     const toc: Note['toc'] = []
@@ -176,7 +192,7 @@ export function renderNotes(sources: NoteSource[], images: string[] = []): Note[
   const isIndex = (n: NoteMeta) => n.folder.split('/').pop() === n.title
   return notes.sort(
     (a, b) =>
-      a.folder.localeCompare(b.folder) || Number(isIndex(b)) - Number(isIndex(a)) || a.title.localeCompare(b.title, 'th', { numeric: true }),
+      a.folder.localeCompare(b.folder) || Number(isIndex(b)) - Number(isIndex(a)) || a.title.localeCompare(b.title, 'en', { numeric: true }),
   )
 }
 

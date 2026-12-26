@@ -2,6 +2,7 @@
 title: Day 11 Routing (Part II)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-17
 ---
 # Static Routing
 **default gateway = default route**

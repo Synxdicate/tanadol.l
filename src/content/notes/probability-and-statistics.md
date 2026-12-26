@@ -2,6 +2,7 @@
 title: Probability and Statistics
 folder: Mathematics
 tags: mathematics
+updated: 2026-12-26
 ---
 2024-07-11
 status: #incomplete 
@@ -333,7 +334,7 @@ $$\sigma^2=\int_{-\infty}^\infty(x-\mu)^2f(x)dx=\int_{-\infty}^{\infty}x^2f(x)dx
 ### คุณสมบัติของฟังก์ชันความน่าจะเป็นของตัวแปรสุ่มชนิดไม่ต่อเนื่อง
 1. $$0\le f(x)\le 1\ ;\ \ \ \ 0\le P(X=x)\le1$$
 2. $$\sum\limits_xf(x)=1 ;\ \ \ \ \sum\limits_xP(X=x)=1$$
-3. **ฟังก์ชันการแจกแจงสะสม(Cumulative mass function)$$**F(x)=P(X=x)=\sum_{x=0}^xf(x)$$
+3. **ฟังก์ชันการแจกแจงสะสม (Cumulative distribution function)** $$F(x)=P(X\le x)=\sum_{x=0}^xf(x)$$
 ### คุณสมบัติของฟังก์ชันความน่าจะเป็นของตัวแปรสุ่มชนิดต่อเนื่อง
 1. $$0\le f(x)\le1$$
 2. $$\int_{-\infty}^{\infty}f(x)dx=1$$

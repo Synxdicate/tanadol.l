@@ -2,6 +2,7 @@
 title: python
 folder: Programming
 tags: programming
+updated: 2025-06-02
 ---
 `pip install -r requs`
 short note

@@ -52,3 +52,18 @@ test('the template around an older note is left out, its content is not', () => 
   assert.deepEqual(toc, [])
   assert.match(one('intro\n\n---\n**Reference**\nhttps://a.example').html, /Reference/)
 })
+
+test('a note keeps the date its text last changed', () => {
+  const [a, b] = renderNotes([{ slug: 'a', raw: '---\ntitle: A\nfolder: N\ntags: \nupdated: 2026-04-17\n---\nx' }, note('b', 'B', 'x')])
+  assert.equal(a.updated, '2026-04-17')
+  assert.equal(b.updated ?? b.written, undefined)
+})
+
+test('a drawing is shown as its picture, and its words can be searched', () => {
+  const svg = (w: number) => `<svg class="drawing" width="${w}" height="9"><text>Fetch</text></svg>`
+  const [n] = renderNotes([note('d', 'D', '![[d.svg]]')], [], { 'd.svg': svg(300) })
+  assert.match(n.html, /<span class="sketch"><svg/)
+  assert.doesNotMatch(n.html, /Enlarge/)
+  assert.equal(n.text, 'Fetch')
+  assert.match(renderNotes([note('d', 'D', '![[d.svg]]')], [], { 'd.svg': svg(2000) })[0].html, /Enlarge/)
+})

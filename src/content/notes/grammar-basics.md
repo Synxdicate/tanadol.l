@@ -2,6 +2,7 @@
 title: Grammar basics
 folder: English/Grammar
 tags: english
+updated: 2025-06-02
 ---
 **plural** - สิ่งที่มากกว่าหนึ่ง 
 **pronoun** - เรียกแทน

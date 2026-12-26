@@ -2,6 +2,7 @@
 title: Quadric Surface
 folder: Mathematics
 tags: mathematics
+written: 2024-07-23
 ---
 2024-07-23
 status: 

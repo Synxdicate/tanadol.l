@@ -2,6 +2,7 @@
 title: Modular
 folder: Mathematics
 tags: mathematics
+written: 2025-02-06
 ---
 2025-02-06
 status: 

@@ -2,6 +2,7 @@
 title: Day 4 Cisco IOS CLI
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-01
 ---
 # Cisco IOS cli
 console port ใช้ config

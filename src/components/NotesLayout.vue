@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The frame of every notes page. The list on the left stays in place while the page beside it changes.
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import notes from 'virtual:notes'
 import { around, isIndex, topics } from '../data/noteTopics'
@@ -18,17 +18,23 @@ const toggle = (folder: string, e: Event) => {
   if ((e.target as HTMLDetailsElement).open) opened.value.add(folder)
   else opened.value.delete(folder)
 }
+// one button: opens every topic, and once all are open, closes them
+const allOpen = computed(() => folders.every((f) => opened.value.has(f.folder)))
+const toggleAll = () => (opened.value = new Set(allOpen.value ? [] : folders.map((f) => f.folder)))
 
 // title matches first, then notes that mention the words, with the text around them
 const query = ref('')
+const texts = shallowRef<Record<string, string>>({})
+const loadTexts = () => import('virtual:note-text').then((m) => (texts.value = m?.default ?? {})).catch(() => {})
 const results = computed(() => {
   const q = query.value.trim().toLowerCase()
   if (!q) return []
   return notes
     .map((n) => {
-      const at = n.text.toLowerCase().indexOf(q)
+      const text = texts.value[n.slug] ?? ''
+      const at = text.toLowerCase().indexOf(q)
       const inTitle = n.title.toLowerCase().includes(q)
-      const snippet = inTitle ? '' : around(n.text, q)
+      const snippet = inTitle ? '' : around(text, q)
       return { n, inTitle, snippet, hit: inTitle || at >= 0 }
     })
     .filter((r) => r.hit)
@@ -64,7 +70,7 @@ watch(
     <details ref="side" class="side" :open="listOpen" @toggle.self="listOpen = ($event.target as HTMLDetailsElement).open">
       <summary>Search and browse notes</summary>
       <nav aria-label="Notes">
-        <input v-model="query" class="find" type="search" placeholder="Search notes" aria-label="Search notes" />
+        <input v-model="query" class="find" type="search" placeholder="Search notes" @focus.once="loadTexts" aria-label="Search notes" />
         <template v-if="query.trim()">
           <p class="count" role="status">{{ results.length }} {{ results.length === 1 ? 'note' : 'notes' }} found</p>
           <ul>
@@ -76,7 +82,12 @@ watch(
           </ul>
         </template>
         <template v-else>
-          <router-link to="/notes" class="home">All topics</router-link>
+          <div class="top">
+            <router-link to="/notes" class="home">All topics</router-link>
+            <button type="button" :title="allOpen ? 'Collapse all' : 'Expand all'" :aria-label="allOpen ? 'Collapse all topics' : 'Expand all topics'" @click="toggleAll">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path :d="allOpen ? 'M4 2l4 4 4-4M4 14l4-4 4 4' : 'M4 6l4-4 4 4M4 10l4 4 4-4'" /></svg>
+            </button>
+          </div>
           <details v-for="f in folders" :key="f.folder" :open="opened.has(f.folder)" @toggle="toggle(f.folder, $event)">
             <summary>{{ f.label }}</summary>
             <ul>
@@ -149,6 +160,43 @@ summary,
   cursor: pointer;
 }
 
+.top {
+  display: flex;
+  align-items: center;
+}
+
+.top .home {
+  flex: 1;
+}
+
+.top button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.top button:hover {
+  background: var(--card);
+  color: var(--accent-text);
+}
+
+.top svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 summary {
   display: list-item;
 }
@@ -205,6 +253,10 @@ li a.router-link-exact-active {
   .side a {
     min-height: 44px;
     align-content: center;
+  }
+  .top button {
+    width: 44px;
+    height: 44px;
   }
   .find {
     font-size: 1rem;

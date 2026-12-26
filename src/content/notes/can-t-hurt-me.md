@@ -2,6 +2,7 @@
 title: Can't hurt me
 folder: Learning/Books
 tags: books
+written: 2024-10-17
 ---
 2024-10-17
 # Can't hurt me

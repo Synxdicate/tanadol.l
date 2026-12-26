@@ -2,6 +2,7 @@
 title: Geometry
 folder: Mathematics
 tags: mathematics
+updated: 2026-12-26
 ---
 earth+measurement
 # basic
@@ -13,7 +14,7 @@ earth+measurement
 - segment bisector($\cong$) - เส้นตัดกันที่กึ่งกลาง
 - angle bisector
 - parallel lines - เส้นที่มีค่า slope เท่ากัน $A||B$
-- perpendicular lines($\bot$) - เส้นตั้งฉาก 90 ค่า slope เท่ากัน
+- perpendicular lines($\bot$) - เส้นตั้งฉาก 90 ค่า slope คูณกันได้ $-1$
 - complementary angle 
 - plane
 - space - set of all points in 3d

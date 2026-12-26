@@ -1,0 +1,14 @@
+<svg class="drawing" viewBox="0 0 771.7 543.9" width="771.7" height="543.9" role="img" aria-label="Drawing: Subnetting and VLAN before and after" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(268 196.1)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">classful networking</text></g>
+<g transform="translate(623.8 196.1)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">CIDR</text></g>
+<g transform="translate(458.8 208.6)"><path d="M0 0 C26.5 0, 132.5 0, 159 0 M0 0 C26.5 0, 132.5 0, 159 0" fill="none" stroke="#1e1e1e" stroke-width="2"/><path d="M130.8 -10.3 C141.1 -6.5, 151.4 -2.7, 159 0 M130.8 -10.3 C141.4 -6.4, 152.1 -2.5, 159 0" fill="none" stroke="#1e1e1e" stroke-width="2"/><path d="M130.8 10.3 C141.1 6.5, 151.4 2.7, 159 0 M130.8 10.3 C141.4 6.4, 152.1 2.5, 159 0" fill="none" stroke="#1e1e1e" stroke-width="2"/></g>
+<g transform="translate(333.8 29.5)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">before</text></g>
+<g transform="translate(614.9 25)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">after</text></g>
+<g transform="translate(350.8 304.6)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">ISL</text></g>
+<g transform="translate(108.5 309)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">VLAN</text></g>
+<g transform="translate(72 196.4)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">subnetting</text></g>
+<g transform="translate(603.2 302.6)"><text class="hand" x="0" y="17.6" font-size="20" fill="#1e1e1e" text-anchor="start">Trunking</text></g>
+<g transform="translate(213.4 22.9)"><path d="M0 0 C0 84.5, 0 422.5, 0 507 M0 0 C0 84.5, 0 422.5, 0 507" fill="none" stroke="#1e1e1e" stroke-width="2"/></g>
+<g transform="translate(506.8 14)"><path d="M0 0 C0 77.9, 0 389.3, 0 467.1 M0 0 C0 77.9, 0 389.3, 0 467.1" fill="none" stroke="#1e1e1e" stroke-width="2"/></g>
+<g transform="translate(757.7 93.3)"><path d="M0 0 C-123.9 0, -619.7 0, -743.7 0 M0 0 C-123.9 0, -619.7 0, -743.7 0" fill="none" stroke="#1e1e1e" stroke-width="2"/></g>
+</svg>

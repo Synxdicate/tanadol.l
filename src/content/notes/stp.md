@@ -2,6 +2,7 @@
 title: STP
 folder: Networking/CCNP
 tags: ccnp, networking
+updated: 2026-08-16
 ---
 spanning tree protocol = IEEE  802.1D
 loop free topology

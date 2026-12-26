@@ -2,6 +2,7 @@
 title: GCD
 folder: Mathematics
 tags: mathematics
+updated: 2025-06-02
 ---
 $$\gcd A, B$$
 $$B=A\cdot q+r$$

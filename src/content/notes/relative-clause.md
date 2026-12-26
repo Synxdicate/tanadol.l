@@ -2,6 +2,7 @@
 title: Relative Clause
 folder: English/Grammar
 tags: english
+updated: 2026-12-26
 ---
 2024-10-14
 status: 
@@ -16,10 +17,10 @@ where, at, in, on which ใช้กับสถานที่
 
 ## Defining
 ไม่มี comma
-ไม่ใช้ that
+ใช้ that ได้
 ## Non-Defining
 มี comma
-ใช้ that
+ไม่ใช้ that
 
 ---
 **Reference**

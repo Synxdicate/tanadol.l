@@ -2,6 +2,7 @@
 title: Day 9 Switch Interfaces
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-11
 ---
 # Switch Interfaces
 up/up (status/Protocol) เปิด auto ถ้าเชื่อมต่อแล้ว

@@ -2,6 +2,7 @@
 title: Normal Distribution
 folder: Mathematics
 tags: mathematics
+written: 2024-08-07
 ---
 2024-08-07
 status: 

@@ -2,6 +2,7 @@
 title: Projection
 folder: Mathematics
 tags: mathematics
+written: 2024-07-27
 ---
 2024-07-27
 เป็นกระบวนการที่ใช้ในการฉาย [[Vector]] หนึ่งลงบน vector หนึ่ง 

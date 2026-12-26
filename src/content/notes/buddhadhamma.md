@@ -2,6 +2,7 @@
 title: พุทธธรรม ฉบับปรับขยาย
 folder: Learning/Books
 tags: books
+updated: 2025-06-02
 ---
 keyword:
 วรรณะศูทร

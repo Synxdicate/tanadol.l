@@ -55,6 +55,8 @@ npm run dev      # เปิดดูเว็บที่ http://localhost:5173
 2. รัน `npm run notes` เพื่อคัดลอกโน้ตจาก `~/Documents/Note` มาไว้ใน `src/content/notes/` (อย่าแก้ไฟล์ในนั้นโดยตรง เพราะจะถูกเขียนทับ)
 3. commit แล้ว push ตามปกติ
 
+ภาพวาด Excalidraw ก็ขึ้นเว็บได้ ใส่ `publish: true` แบบเดียวกัน แล้ว `npm run notes` จะแปลงเป็น SVG ให้ ส่วนวันที่ของโน้ตมาจากประวัติ git ของ vault หรือ `updated:` ใน properties
+
 รูปจะขึ้นเว็บเฉพาะที่อยู่ใน `Attachments/Own/` ของ vault ส่วนสไลด์คอร์สของคนอื่นจะไม่ถูกคัดลอก
 
 ### แก้ข้อมูลอื่น ๆ
@@ -100,7 +102,7 @@ You shouldn't need to touch the components for content changes:
 | CV PDF | replace `public/resumes/Tanadol-Langputeh_CV.pdf`, keeping the name |
 | Kao case study | `src/components/CaseKao.vue` (route `/project/kao`); link a project to its write-up with `caseStudy` in `src/data/profile.ts` |
 | API (`/api/github/recent`) | `api/index.ts`, an [Elysia](https://elysiajs.com) app deployed as one Vercel Function; `npm run dev` serves it too, `npm test` tests it. Set `GITHUB_TOKEN` in Vercel for a higher GitHub limit |
-| Notes (`/notes`) | written in Obsidian; `npm run notes` copies those with `publish: true` from `~/Documents/Note` (or `NOTES_VAULT`) to `src/content/notes/`. Only images in the vault's `Attachments/Own/` are copied |
+| Notes (`/notes`) | written in Obsidian; `npm run notes` copies those with `publish: true` from `~/Documents/Note` (or `NOTES_VAULT`) to `src/content/notes/`. Excalidraw drawings with `publish: true` become SVG. Only images in the vault's `Attachments/Own/` are copied. Topic order: `src/data/noteTopics.ts`; topics on Home: `HOME_TOPICS` in `vite.config.ts` |
 | Skill logos on About | `src/data/skillLogos.ts` (Simple Icons, CC0); skills without a logo show as text |
 | "Updated" dates on projects | snapshotted from GitHub on every build (`scripts/repos.mjs` → `src/data/repoActivity.json`); set `GITHUB_TOKEN` to lift the rate limit, and the committed file is kept if GitHub can't be reached |
 

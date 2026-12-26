@@ -2,6 +2,7 @@
 title: กินกบตัวนั้นซะ
 folder: Learning/Books
 tags: books
+updated: 2025-06-02
 ---
 1. จัดโต๊ะ - จัดระเบียบ 
 	1. ตั้งเป้าหมาย

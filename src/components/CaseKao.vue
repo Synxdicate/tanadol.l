@@ -9,7 +9,7 @@ const REPO = 'https://github.com/Synxdicate/exercise_plan'
 const LIVE = 'https://exercise-plan-pi.vercel.app'
 
 const facts = [
-  { k: 'Built', v: 'Oct – Nov 2026, 170+ commits' },
+  { k: 'Built', v: 'Oct – Nov 2026, 180+ commits' },
   { k: 'Platforms', v: 'Web (Vercel) and Android (Capacitor)' },
   { k: 'Stack', v: 'React, TypeScript, Supabase' },
   { k: 'Tests', v: 'Vitest, Playwright, axe-core' },

@@ -17,9 +17,11 @@
   <url><loc>https://tanadol-l.vercel.app/notes/analogy</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/api</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/architecture-1001-x86-64-assembly</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/arithmetic-to-algebra</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/article</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/aslr</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/assembly</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/backup-data</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/bandit</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/big-o-notation</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/binary-exploitation</loc></url>
@@ -32,8 +34,12 @@
   <url><loc>https://tanadol-l.vercel.app/notes/can-t-hurt-me</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/ccna</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/ccnp</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/chacha-drawing</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/computer-crime-act</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/cpp</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/ctf</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/cubesat</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/cybersecurity-act</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-10-ipv4-header</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-11-routing-part-i</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-11-routing-part-ii</loc></url>
@@ -52,13 +58,16 @@
   <url><loc>https://tanadol-l.vercel.app/notes/day-8-ipv4-addressing-part-ii</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/day-9-switch-interfaces</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/deep-work</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/des</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/descartes-metaphysics</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/digital-transformation</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/docker</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/dot-product</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/dynamic-memory-allocation</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/eat-that-frog</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/executive-power</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/factoring</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/fetch-and-execute</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/foil-method</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/function-c</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/gcd</loc></url>
@@ -68,6 +77,8 @@
   <url><loc>https://tanadol-l.vercel.app/notes/grammar-basics</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/hidden-potential</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/introduction-to-probability</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/ipv4-addressing</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/it-risk-management</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/layer-2-forwarding</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/learn-a-language-in-9-months</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/learning-from-physics-textbooks</loc></url>
@@ -81,6 +92,7 @@
   <url><loc>https://tanadol-l.vercel.app/notes/overthewire</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/pali</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/part-of-speech</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/pdpa</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/perfect-square</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/philosophy</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/phrasal-verbs</loc></url>
@@ -99,6 +111,7 @@
   <url><loc>https://tanadol-l.vercel.app/notes/shellcode</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/stolen-focus</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/stp</loc></url>
+  <url><loc>https://tanadol-l.vercel.app/notes/subnetting-and-vlan</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/teaching-logic-critical-thinking</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/tenses</loc></url>
   <url><loc>https://tanadol-l.vercel.app/notes/the-power-of-output</loc></url>

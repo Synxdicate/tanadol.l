@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { articles } from '../data/articleIndex'
+import noteTopics from 'virtual:note-topics'
 import { awards, profile, projects } from '../data/profile'
 import GithubActivity from './GithubActivity.vue'
 
@@ -97,6 +98,22 @@ const copyEmail = async () => {
       </ul>
     </section>
 
+    <section class="block">
+      <div class="section-head">
+        <h2 class="section-label">Notes</h2>
+        <router-link to="/notes" class="more-link">All notes</router-link>
+      </div>
+      <ul class="rows notes">
+        <li v-for="t in noteTopics" :key="t.label">
+          <span class="when">{{ t.label }}</span>
+          <span class="titles">
+            <router-link v-for="n in t.notes" :key="n.slug" :to="`/notes/${n.slug}`" lang="th">{{ n.title }}</router-link>
+          </span>
+          <span class="result">{{ t.count }} notes</span>
+        </li>
+      </ul>
+    </section>
+
     <section class="contact">
       <h2 class="section-label">Contact</h2>
       <div class="actions">
@@ -167,6 +184,8 @@ const copyEmail = async () => {
 }
 
 .project h3 {
+  /* one height for Latin and Thai names, so the cards line up */
+  line-height: 1.75rem;
   margin: 0.25rem 0 0.6rem;
   font-size: 1.15rem;
 }
@@ -188,6 +207,7 @@ const copyEmail = async () => {
 
 .project:hover .go,
 .writing a:hover,
+.titles a:hover,
 .press:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -239,6 +259,16 @@ const copyEmail = async () => {
   color: var(--muted);
 }
 
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+}
+
+.titles a {
+  font-weight: 500;
+}
+
 .contact p {
   margin: 0;
   color: var(--ink-2);
@@ -259,6 +289,14 @@ const copyEmail = async () => {
 
   .hero {
     padding: 1.25rem 0 3.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .titles a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

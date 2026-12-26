@@ -2,6 +2,7 @@
 title: Lemniscate of Bernoulli
 folder: Mathematics
 tags: mathematics
+updated: 2026-12-26
 ---
 2024-07-29
 status: 
@@ -17,7 +18,7 @@ $$r^2=a^2cos(2\theta)$$
 
 ## การแปลงพิกัด
 เชิงขั้ว -> พิกัดฉาก([[cartesian coordinate system]])
-$$x^2+y^2=a^2(x^2-y^2)$$
+$$(x^2+y^2)^2=a^2(x^2-y^2)$$
 
 
 ---

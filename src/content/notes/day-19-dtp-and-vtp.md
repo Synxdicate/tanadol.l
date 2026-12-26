@@ -2,6 +2,7 @@
 title: Day 19 DTP & VTP
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-08-19
 ---
 # DTP ( Dynamic Trunking Protocol )
 ใช้ negotiate การตั้ง trunk ระหว่าง 2 sw แทนการ manual

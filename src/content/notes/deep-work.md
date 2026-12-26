@@ -2,6 +2,7 @@
 title: Deep work
 folder: Learning/Books
 tags: books
+written: 2024-10-15
 ---
 2024-10-15
 # Deep work

@@ -2,6 +2,7 @@
 title: docker
 folder: Programming
 tags: programming
+written: 2024-07-01
 ---
 2024-07-01
 # docker

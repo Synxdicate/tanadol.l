@@ -2,6 +2,7 @@
 title: The Power of Output
 folder: Learning/Books
 tags: books
+written: 2024-06-12
 ---
 2024-06-12
 # The Power of Output

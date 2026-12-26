@@ -2,6 +2,7 @@
 title: Building a Second Brain
 folder: Learning/Books
 tags: books
+written: 2024-06-12
 ---
 2024-06-12
 # Building a Second Brain

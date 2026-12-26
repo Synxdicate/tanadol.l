@@ -2,6 +2,7 @@
 title: gpg
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 gen key-pair
 `gpg --full-generate-key`

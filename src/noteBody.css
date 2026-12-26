@@ -131,7 +131,8 @@
   position: relative;
 }
 
-.note-body .copy {
+.note-body .copy,
+.note-body .enlarge {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
@@ -145,6 +146,63 @@
   cursor: pointer;
 }
 
-.note-body .copy:hover {
+.note-body .copy:hover,
+.note-body .enlarge:hover {
   color: var(--ink);
+}
+
+/* Excalidraw drawings (scripts/excalidraw.mjs). Excalifont is Excalidraw's own handwriting, SIL Open Font License */
+@font-face {
+  font-family: Excalifont;
+  src: url('./assets/Excalifont.woff2') format('woff2');
+  font-display: swap;
+}
+
+.note-body .sketch {
+  position: relative;
+  display: block;
+  margin: 0.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.note-body .sketch svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.note-body .enlarge {
+  position: static;
+  display: block;
+  margin: 0 0.4rem 0.4rem auto;
+}
+
+.drawing .hand {
+  font-family: Excalifont, 'IBM Plex Sans Thai', sans-serif;
+}
+
+.drawing .mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* as Excalidraw does it: black ink turns light, colours keep their hue */
+:root[data-theme='dark'] .drawing {
+  filter: invert(0.93) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .drawing {
+    filter: invert(0.93) hue-rotate(180deg);
+  }
+}
+
+@media (pointer: coarse) {
+  .note-body .copy,
+  .note-body .enlarge {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

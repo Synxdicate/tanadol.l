@@ -2,6 +2,7 @@
 title: FOIL method
 folder: Mathematics
 tags: mathematics
+written: 2024-07-18
 ---
 2024-07-18
 FOIL หรือ First-Outside-Inside-Last เป็นเทคนิคการคูณสองวงเล็บ ผมจะยกตัวอย่างซักโจทย์ละกัน อย่างเช่น $(a+b)(c+d)$ ก็จะได้ว่า

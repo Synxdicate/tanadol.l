@@ -2,6 +2,7 @@
 title: pwndbg
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 examine: รูปแบบ x/`Count` `Format` `Size`
 	Format:

@@ -2,6 +2,7 @@
 title: Executive Power คิดจะเป็นนายคน ต้องเก่งคน
 folder: Learning/Books
 tags: books
+written: 2024-06-17
 ---
 2024-06-17
 # Executive Power คิดจะเป็นนายคน ต้องเก่งคน

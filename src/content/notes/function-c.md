@@ -2,12 +2,13 @@
 title: function c
 folder: Programming
 tags: programming
+updated: 2026-12-26
 ---
 `read()`
 ```c
 int read(int fileDescriptor, void *buffer, size_t bytesToRead)
 ```
-**`buffer`****: pointer points to a buffer where data that is read will be stored
+**`buffer`**: pointer points to a buffer where data that is read will be stored
 
 `memcpy()` copy memory block to memory copy 
 ```c

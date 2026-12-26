@@ -2,6 +2,7 @@
 title: CCNA
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-05-02
 ---
 [[Intro]]
 

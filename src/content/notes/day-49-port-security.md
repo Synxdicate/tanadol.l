@@ -2,6 +2,7 @@
 title: Day 49 Port Security
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-08-16
 ---
 ```
 int [interface]

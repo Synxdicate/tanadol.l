@@ -2,6 +2,7 @@
 title: CTF
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 # Quick note
 # venv

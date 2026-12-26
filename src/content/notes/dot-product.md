@@ -2,17 +2,18 @@
 title: Dot product
 folder: Mathematics
 tags: mathematics
+updated: 2026-12-26
 ---
 2024-08-01
 $$vector\cdot vector=scalar$$
-หรือผลคูณเชิงสเกลา (Scalar product) คือการคำนวณ vector สองตัว โดยให้ผลลัพธ์มาเป็นจำนวนจริง([[Scalar]]) จะได้ vector ใหม่ที่มีขนาดเปลี่ยน แต่ทิศทางเดิม
+หรือผลคูณเชิงสเกลา (Scalar product) คือการคำนวณ vector สองตัว โดยให้ผลลัพธ์มาเป็นจำนวนจริง([[Scalar]]) ไม่ใช่ vector
 การคำนวณ Dot Product
 สำหรับ vector สองตัว $\vec{a} = (a_1,a_2,a_3)$ และ $\vec{b}=(b_1,b_2,b_3)$ ก็จะได้ว่า
 $$\vec{a}\cdot\vec{b}=a_1b_1+a_2b_2+a_3b_3$$
 
 ความสัมพันธ์กับมุม: Dot product สามารถใช้ในการหามุมระหว่างเวกเตอร์สองตัวได้
 $$\vec{a}\cdot\vec{b}=|\vec{a}||\vec{b}|\cos\theta$$
-โดย $\cos\theta$ คือมุมระหว่าง $\vec{a}$ แและ $\vec{b}$
+โดย $\theta$ คือมุมระหว่าง $\vec{a}$ แและ $\vec{b}$
 
 ## คุณสมบัติ
 1.$$\vec{u}\cdot\vec{u}=|\vec{u}|^2$$

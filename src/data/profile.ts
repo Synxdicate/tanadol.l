@@ -250,9 +250,17 @@ export const projects: Project[] = [
     name: 'Note',
     area: 'Tools & Labs',
     kind: 'Knowledge Base',
-    desc: 'A second brain for thoughts and research notes.',
-    stack: ['Knowledge'],
+    desc: 'My Obsidian vault of study notes: networking, security, IT risk, programming and mathematics. Part of it is on this site.',
+    stack: ['Obsidian', 'Markdown'],
     github: 'https://github.com/Synxdicate/Note',
+  },
+  {
+    name: 'tanadol.l',
+    area: 'Web',
+    kind: 'This Website',
+    desc: 'Portfolio that turns my Obsidian notes and drawings into pages with search and a graph, plus essays, a bookshelf and a small Elysia API.',
+    stack: ['Vue.js', 'TypeScript', 'Vite', 'Elysia'],
+    github: 'https://github.com/Synxdicate/tanadol.l',
   },
 ]
 

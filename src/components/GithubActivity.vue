@@ -7,13 +7,12 @@ import type { Repo } from '../data/repo'
 import { profile, projects } from '../data/profile'
 
 // Most repos have no description on GitHub, so borrow the one written for the Projects page
-// (matched by repository name); this site's own repo gets a fixed line.
+// (matched by repository name).
 const LOCAL_DESC: Record<string, string> = Object.fromEntries(
   projects
     .filter((p) => p.github)
     .map((p) => [p.github!.replace(/\/$/, '').split('/').pop()!.toLowerCase(), p.desc]),
 )
-LOCAL_DESC['tanadol.l'] = 'This website: Vue 3 + TypeScript portfolio with essays, a reading list and a small Elysia API.'
 const describe = (r: { name: string; description: string | null }) => r.description || LOCAL_DESC[r.name.toLowerCase()] || ''
 
 const CACHE_KEY = 'gh-recent'

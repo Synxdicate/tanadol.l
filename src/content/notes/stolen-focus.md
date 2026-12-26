@@ -2,6 +2,7 @@
 title: Stolen Focus
 folder: Learning/Books
 tags: books
+written: 2024-07-01
 ---
 2024-07-01
 # Stolen Focus

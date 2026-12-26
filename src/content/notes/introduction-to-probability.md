@@ -2,6 +2,7 @@
 title: Introduction to Probability
 folder: Mathematics
 tags: mathematics
+updated: 2025-06-02
 ---
 1. simulation - prove the concept of probability method
 2. biohazard - error of method

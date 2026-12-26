@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // The notes of one topic, each with a line on what it covers.
 import { computed } from 'vue'
-import type { Note } from '../data/renderNotes'
+import type { NoteEntry } from '../data/renderNotes'
 import { covers, isIndex, splitDay } from '../data/noteTopics'
 
-const props = defineProps<{ notes: Note[] }>()
+const props = defineProps<{ notes: NoteEntry[] }>()
 const rows = computed(() =>
   props.notes.filter((n) => !isIndex(n)).map((n) => ({ ...splitDay(n.title), slug: n.slug, covers: covers(n) })),
 )

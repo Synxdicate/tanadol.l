@@ -2,6 +2,7 @@
 title: ShellCode
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 **Shellcode** is a sequence of executable instruction(s) that can
 be used to exploit vulnerable processes by injecting it into

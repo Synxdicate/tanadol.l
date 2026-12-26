@@ -2,6 +2,7 @@
 title: Hidden Potential
 folder: Learning/Books
 tags: books
+written: 2024-07-08
 ---
 2024-07-08
 # Hidden Potential

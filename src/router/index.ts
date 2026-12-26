@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import Home from '../components/Home.vue'
 import { findArticle } from '../data/articleIndex'
 import { preloadCover } from '../data/coverImages'
+import { loadBody } from '../data/noteBodies'
 import { PAGES, SITE, tabTitle } from '../data/pages'
 
 const routes: RouteRecordRaw[] = [
@@ -95,6 +96,14 @@ let pendingPath: string | null = null
 // essay pages: fetch the cover (the page's largest image) in parallel with the page's code
 router.beforeEach((to) => {
   if (to.name === 'article-detail' || /^\/article\/[^/]+$/.test(to.path)) preloadCover(findArticle(String(to.params.slug ?? ''))?.cover)
+})
+
+// a note's text is fetched alongside the page's code, and the page opens once both are here
+router.beforeEach((to) => {
+  if (to.name === 'NoteDetail') loadBody(String(to.params.slug)).catch(() => {})
+})
+router.beforeResolve(async (to) => {
+  if (to.name === 'NoteDetail') await loadBody(String(to.params.slug))
 })
 
 router.beforeEach((to) => {

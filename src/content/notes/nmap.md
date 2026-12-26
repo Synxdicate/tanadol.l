@@ -2,6 +2,7 @@
 title: nmap
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 IPS complements IDS 
 dropped - ignored

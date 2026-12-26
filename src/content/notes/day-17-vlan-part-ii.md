@@ -2,6 +2,7 @@
 title: Day 17 VLAN (Part II)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-08-19
 ---
 # Trunk Ports
 แก้ปัญหา router มี interface ไม่พอที่จะเชื่อม VLAN

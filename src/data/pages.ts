@@ -33,7 +33,7 @@ export const PAGES: Record<string, PageMeta> = {
   },
   '/notes': {
     title: 'Notes',
-    description: 'Study notes from my Obsidian vault: networking, security, programming, mathematics, philosophy, books and English.',
+    description: 'Study notes from my Obsidian vault: networking, security, IT risk, programming, mathematics, philosophy, books and English.',
   },
   '/books': {
     title: 'Bookshelf',

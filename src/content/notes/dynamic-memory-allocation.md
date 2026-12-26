@@ -2,6 +2,7 @@
 title: Dynamic Memory Allocation
 folder: Programming
 tags: programming
+written: 2024-11-05
 ---
 2024-11-05
 Tags: [[C]]

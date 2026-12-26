@@ -2,6 +2,7 @@
 title: Day 11 Routing (Part I)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-18
 ---
 # Routing
 **Routing** is the process routers use to determine the optimal path for **IP packets** to travel across a network to reach their destination

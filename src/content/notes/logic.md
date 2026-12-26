@@ -2,6 +2,7 @@
 title: Logic
 folder: Philosophy
 tags: philosophy, logic
+updated: 2026-12-22
 ---
 พลังจริง ๆ ของ logic คือ กฏแห่งการ อนุมานที่สมเหตุสมผล
 affirming the antecedent / modus ponens

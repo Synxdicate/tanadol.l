@@ -2,6 +2,7 @@
 title: Day 8 IPv4 Addressing (Part II)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-04-11
 ---
 # IPv4 Addressing (Part 2)
 ![[p8.1.png]]

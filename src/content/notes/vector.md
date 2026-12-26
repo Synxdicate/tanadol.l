@@ -2,6 +2,7 @@
 title: Vector
 folder: Mathematics
 tags: mathematics
+written: 2024-07-26
 ---
 2024-07-26
 status: 

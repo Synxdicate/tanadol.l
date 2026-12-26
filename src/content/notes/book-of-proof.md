@@ -2,6 +2,7 @@
 title: Book of Proof
 folder: Mathematics
 tags: mathematics
+updated: 2026-04-01
 ---
 # Permutation
 **การเรียงสับเปลี่ยน**

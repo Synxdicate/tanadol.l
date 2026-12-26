@@ -2,6 +2,7 @@
 title: C
 folder: Programming
 tags: programming
+written: 2024-10-28
 ---
 2024-10-28
 int = 4 bytes

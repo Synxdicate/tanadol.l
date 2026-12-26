@@ -2,6 +2,7 @@
 title: Ultralearning
 folder: Learning
 tags: learning
+updated: 2026-04-17
 ---
 Author: Scott H. Young
 ตั้งเป้าหมายสำเร็จไปได้ครึ่งนึงแล้ว

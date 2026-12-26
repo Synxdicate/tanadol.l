@@ -2,6 +2,7 @@
 title: Day 22 RSTP
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-08-19
 ---
 ต่อยอดมาจาก 802.1w Rapid Spanning Tree Protocol
 ![[rstp-summary.png]]

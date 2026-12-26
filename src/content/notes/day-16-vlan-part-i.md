@@ -2,6 +2,7 @@
 title: Day 16 VLAN (Part I)
 folder: Networking/CCNA
 tags: ccna, networking
+updated: 2026-08-19
 ---
 # VLAN
 เริ่มต้นที่ LAN/Broadcast Domain

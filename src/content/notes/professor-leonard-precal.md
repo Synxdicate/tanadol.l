@@ -2,6 +2,7 @@
 title: Professor Leonard precal
 folder: Mathematics
 tags: mathematics
+updated: 2025-06-01
 ---
 function: 1 input จะ map กับ 1 output
 y และ f(x) ใช้เป็น function output

@@ -2,6 +2,7 @@
 title: AES
 folder: Security
 tags: security
+updated: 2025-06-02
 ---
 block cipher 128-bit
 - key support 128, 192, 256 bit

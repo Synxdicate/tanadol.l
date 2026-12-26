@@ -2,6 +2,7 @@
 title: Big O notation
 folder: Programming
 tags: programming
+updated: 2026-12-26
 ---
 2025-01-15
 status: 
@@ -15,8 +16,8 @@ keyword:
 - asymptotic behavior
 
 
-Time efficiency - จำนวน memory ที่ต้องใช้ในการรัน
-space efficiency - เวลาที่คอมพิวเตอร์ใช้เวลาในการรัน
+Time efficiency - เวลาที่คอมพิวเตอร์ใช้ในการรัน
+space efficiency - จำนวน memory ที่ต้องใช้ในการรัน
 simplicity
 generality
 

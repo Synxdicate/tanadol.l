@@ -2,6 +2,7 @@
 title: regex
 folder: Programming
 tags: programming
+updated: 2025-06-02
 ---
 - `.` เอาตัวไรก็ได้
 - `^` คำขึ้นต้น
