@@ -25,18 +25,6 @@ watchEffect(() => {
   document.title = article.value ? `${article.value.title} · Tanadol L.` : 'Not found · Tanadol L.'
 })
 
-// reading progress bar
-const progress = ref(0)
-const onScroll = () => {
-  const h = document.documentElement
-  const max = h.scrollHeight - h.clientHeight
-  progress.value = max > 0 ? Math.min(1, h.scrollTop / max) : 0
-}
-onMounted(() => {
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-})
-onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
 // ---------- remember where the visitor stopped, and offer to continue from there ----------
 // Measured over the essay text only (not the notes and bibliography underneath).
@@ -64,7 +52,7 @@ const continueReading = () => {
   resumeAt.value = 0
   if (!el) return
   const top = el.getBoundingClientRect().top + window.scrollY + f * el.offsetHeight - window.innerHeight * 0.6
-  window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  window.scrollTo({ top })
 }
 onMounted(() => {
   const saved = article.value ? getProgress(article.value.slug) : 0
@@ -242,19 +230,17 @@ onUnmounted(() => {
 
 <template>
   <div v-if="article" ref="reader" class="page reader">
-    <div class="progress no-print" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true"></div>
-
     <div class="top-bar no-print">
-      <router-link to="/article" class="back font-mono"><i class="pi pi-arrow-left"></i> All articles</router-link>
+      <router-link to="/article" class="back"><i class="pi pi-arrow-left"></i> All articles</router-link>
       <div class="tools">
         <div class="sizer" role="group" aria-label="Text size">
           <button class="tool" :disabled="sizeIndex === 0" aria-label="Smaller text" @click="setSize(-1)">A−</button>
           <button class="tool" :disabled="sizeIndex === SIZES.length - 1" aria-label="Larger text" @click="setSize(1)">A+</button>
         </div>
-        <button class="tool font-mono" aria-live="polite" @click="share">
+        <button class="tool" aria-live="polite" @click="share">
           <i :class="['pi', copied ? 'pi-check' : 'pi-link']"></i> {{ copied ? 'Copied' : 'Share' }}
         </button>
-        <a v-if="article.pdf" :href="article.pdf" :download="`${article.title}.pdf`" class="tool pdf-link font-mono">
+        <a v-if="article.pdf" :href="article.pdf" :download="`${article.title}.pdf`" class="tool pdf-link">
           <i class="pi pi-download"></i> PDF
         </a>
       </div>
@@ -262,11 +248,11 @@ onUnmounted(() => {
 
     <div class="hero-wrap">
       <ArticleCover :slug="article.slug" class="hero-cover" />
-      <p v-if="article.coverCredit" class="credit font-mono">{{ article.coverCredit }}</p>
+      <p v-if="article.coverCredit" class="credit">{{ article.coverCredit }}</p>
     </div>
 
     <header class="head">
-      <div class="meta font-mono">
+      <div class="meta">
         <span class="course">{{ article.course }}</span>
         <time :datetime="article.date">{{ formatDate(article.date) }}</time>
         <span>{{ readMinutes }} min read</span>
@@ -295,7 +281,7 @@ onUnmounted(() => {
       </template>
     </article>
 
-    <div class="share-row no-print font-mono" role="group" aria-label="Share this essay">
+    <div class="share-row no-print" role="group" aria-label="Share this essay">
       <span class="share-label">Share</span>
       <button class="share-btn" aria-live="polite" @click="copyLink">
         <i :class="['pi', linkCopied ? 'pi-check' : 'pi-link']"></i> {{ linkCopied ? 'Copied' : 'Copy link' }}
@@ -306,22 +292,19 @@ onUnmounted(() => {
     </div>
 
     <!-- continue where you left off -->
-    <Transition name="pop">
       <div v-if="resumeAt" class="resume-pill no-print" role="status">
-        <button class="resume-go font-mono" @click="continueReading">
+        <button class="resume-go" @click="continueReading">
           <i class="pi pi-bookmark-fill"></i> Continue reading · {{ Math.round(resumeAt * 100) }}%
         </button>
         <button class="resume-x" aria-label="Start from the beginning" @click="resumeAt = 0">
           <i class="pi pi-times"></i>
         </button>
       </div>
-    </Transition>
 
     <!-- quote a selected passage -->
-    <Transition name="pop">
       <button
         v-if="quote"
-        :class="['quote-pop font-mono', { below: quote.below }]"
+        :class="['quote-pop', { below: quote.below }]"
         :style="{ left: quote.x + 'px', top: quote.y + 'px' }"
         aria-live="polite"
         @pointerdown.prevent
@@ -330,10 +313,8 @@ onUnmounted(() => {
         <i :class="['pi', quoteCopied ? 'pi-check' : 'pi-copy']"></i>
         {{ quoteCopied ? 'Copied with link' : 'Copy quote' }}
       </button>
-    </Transition>
 
     <!-- footnote preview -->
-    <Transition name="pop">
       <div
         v-if="note"
         :class="['note-pop', { below: note.below }]"
@@ -343,14 +324,13 @@ onUnmounted(() => {
         @mouseenter="keepNote"
         @mouseleave="hideNoteSoon"
       >
-        <span class="np-n font-mono">{{ note.n }}</span>
+        <span class="np-n">{{ note.n }}</span>
         <span class="np-text">{{ note.text }}</span>
-        <a :href="`#fn-${note.n}`" class="np-jump font-mono" @click="note = null">all notes ↓</a>
+        <a :href="`#fn-${note.n}`" class="np-jump" @click="note = null">all notes ↓</a>
       </div>
-    </Transition>
 
     <section class="notes" lang="th">
-      <h2 class="section-label">/ เชิงอรรถ</h2>
+      <h2 class="section-label">เชิงอรรถ</h2>
       <ol>
         <li v-for="(n, i) in article.notes" :id="`fn-${i + 1}`" :key="i">
           {{ n }} <a :href="`#ref-${i + 1}`" class="fn-back" aria-label="Back to text">↩</a>
@@ -359,18 +339,18 @@ onUnmounted(() => {
     </section>
 
     <section v-if="article.bibliography.length" class="notes" lang="th">
-      <h2 class="section-label">/ บรรณานุกรม</h2>
+      <h2 class="section-label">บรรณานุกรม</h2>
       <ul>
         <li v-for="b in article.bibliography" :key="b">{{ b }}</li>
       </ul>
     </section>
 
     <footer class="author">
-      <span class="font-mono">Written by</span> ธนดล หลังปูเต๊ะ — Tanadol Langputeh
+      <span>Written by</span> ธนดล หลังปูเต๊ะ — Tanadol Langputeh
     </footer>
 
     <nav v-if="others.length" class="more no-print">
-      <p class="section-label">/ Read next</p>
+      <p class="section-label">Read next</p>
       <router-link v-for="o in others" :key="o.slug" :to="`/article/${o.slug}`" class="card next">
         <span class="next-title" lang="th">{{ o.title }}</span>
         <i class="pi pi-arrow-right"></i>
@@ -388,17 +368,6 @@ onUnmounted(() => {
 <style scoped>
 .reader {
   max-width: 720px;
-}
-
-.progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent);
-  transform-origin: 0 50%;
-  z-index: 150;
 }
 
 .tools {
@@ -427,14 +396,13 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0.4rem 0.7rem;
-  transition: color 0.2s, border-color 0.2s;
 }
 
 .tool:hover:not(:disabled) {
@@ -462,9 +430,7 @@ onUnmounted(() => {
 }
 
 .share-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.8rem;
   color: var(--muted);
   margin-right: 0.4rem;
 }
@@ -475,15 +441,12 @@ onUnmounted(() => {
   gap: 0.4rem;
   padding: 0.35rem 0.65rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.8rem;
   color: var(--ink-2);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 4px;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
 }
 
 .share-btn .pi {
@@ -504,7 +467,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   padding: 0.3rem;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--ink);
   box-shadow: 0 14px 34px var(--shadow);
 }
@@ -522,7 +485,7 @@ onUnmounted(() => {
   background: none;
   color: var(--bg);
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .resume-go {
@@ -530,7 +493,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.9rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -538,7 +501,7 @@ onUnmounted(() => {
 .resume-x {
   width: 2rem;
   height: 2rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   opacity: 0.75;
 }
 
@@ -556,10 +519,10 @@ onUnmounted(() => {
   gap: 0.45rem;
   padding: 0.45rem 0.8rem;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -585,7 +548,7 @@ onUnmounted(() => {
   padding: 0.8rem 0.95rem;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: 0 16px 40px var(--shadow);
   font-size: 0.85rem;
   line-height: 1.7;
@@ -598,7 +561,7 @@ onUnmounted(() => {
 }
 
 .np-n {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--accent-text);
   padding-top: 0.15rem;
@@ -607,7 +570,7 @@ onUnmounted(() => {
 .np-jump {
   grid-column: 2;
   justify-self: end;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -617,7 +580,6 @@ onUnmounted(() => {
 
 .pop-enter-active,
 .pop-leave-active {
-  transition: opacity 0.15s ease;
 }
 .pop-enter-from,
 .pop-leave-to {
@@ -630,7 +592,7 @@ onUnmounted(() => {
 
 .credit {
   margin: 0.5rem 0 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   text-align: right;
 }
@@ -657,7 +619,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -693,7 +655,7 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1rem; /* spacing separates the items, so a wrapped line never starts or ends with a dot */
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin-bottom: 1rem;
 }
@@ -701,8 +663,6 @@ onUnmounted(() => {
 .course {
   color: var(--accent-text);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .title {
@@ -734,7 +694,6 @@ onUnmounted(() => {
 .prose {
   font-family: var(--font-serif-th);
   font-size: var(--prose-size, 1.08rem);
-  transition: font-size 0.25s var(--ease);
   line-height: 2;
   color: var(--ink-2);
 }
@@ -794,7 +753,6 @@ onUnmounted(() => {
   scroll-margin-top: 110px;
   padding: 0.1rem 0;
   border-radius: 4px;
-  transition: background 0.4s;
 }
 
 .notes li:target {
@@ -820,11 +778,9 @@ onUnmounted(() => {
   color: var(--ink-3);
 }
 
-.author .font-mono {
-  font-size: 0.75rem;
+.author span {
+  font-size: 0.8rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin-right: 0.5rem;
 }
 

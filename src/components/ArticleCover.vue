@@ -73,7 +73,7 @@ const sources = computed(() => coverSources(image.value))
   <figure :class="['cover', kind, { compact }]" aria-hidden="true">
     <img
       v-if="image"
-      v-fade-img
+     
       :src="sources!.src"
       :srcset="sources!.srcset"
       :sizes="compact ? THUMB_SIZES : HERO_SIZES"
@@ -126,7 +126,7 @@ const sources = computed(() => coverSources(image.value))
 .cover {
   margin: 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   aspect-ratio: 3 / 1;
   max-width: 100%;
@@ -135,7 +135,7 @@ const sources = computed(() => coverSources(image.value))
 
 .cover.compact {
   aspect-ratio: 16 / 7;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .photo {
@@ -143,7 +143,6 @@ const sources = computed(() => coverSources(image.value))
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--ease);
 }
 
 svg {

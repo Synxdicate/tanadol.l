@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { profile, education, skills, awards, leadership, certifications } from '../data/profile'
+import FilterBar from './FilterBar.vue'
+import { skillLogos } from '../data/skillLogos'
 
-const awardFilter = ref<'All' | 'Cybersecurity' | 'Hackathon'>('All')
+const AWARDS = ['All', 'Cybersecurity', 'Hackathon'] as const
+const awardFilter = ref<(typeof AWARDS)[number]>('All')
 const shownAwards = computed(() =>
   awardFilter.value === 'All' ? awards : awards.filter((a) => a.category === awardFilter.value),
 )
@@ -24,11 +27,10 @@ const connect = [
     <!-- Bio -->
     <section class="bio">
       <div class="photo-wrap">
-        <img v-fade-img src="../assets/a.webp" :alt="profile.name" class="photo-img" width="373" height="372" />
-        <div class="accent-line"></div>
+        <img src="../assets/a.webp" :alt="profile.name" class="photo-img" width="373" height="372" />
       </div>
       <div class="bio-text">
-        <div class="badge font-mono">{{ profile.role }}</div>
+        <div class="badge">{{ profile.role }}</div>
         <h2 class="name">{{ profile.name }}</h2>
         <p>
           Third-year <strong>Cybersecurity</strong> student at Khon Kaen University, looking for an internship in
@@ -40,85 +42,81 @@ const connect = [
           I've won or placed in 10 competitions and hackathons. Outside of security I read philosophy, mathematics,
           and literature.
         </p>
-        <p class="meta font-mono"><i class="pi pi-map-marker"></i> {{ profile.location }}</p>
+        <p class="meta"><i class="pi pi-map-marker"></i> {{ profile.location }}</p>
       </div>
     </section>
 
     <!-- Skills -->
-    <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Skills & Tools</h2></div>
+    <section class="block">
+      <div class="section-head"><h2 class="section-label">Skills & Tools</h2></div>
       <div class="skills">
         <div v-for="s in skills" :key="s.group" class="skill-row">
           <span class="skill-group">{{ s.group }}</span>
-          <div class="chips"><span v-for="i in s.items" :key="i" class="chip">{{ i }}</span></div>
+          <ul class="skill-items">
+            <li v-for="i in s.items" :key="i">
+              <svg v-if="skillLogos[i]" class="logo" viewBox="0 0 24 24" role="img" :aria-label="i">
+                <title>{{ i }}</title>
+                <path :d="skillLogos[i]" />
+              </svg>
+              <span v-else class="chip">{{ i }}</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
     <!-- Practice platforms -->
-    <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Practice</h2><span class="section-note font-mono">TryHackMe · Hack The Box</span></div>
+    <section class="block">
+      <div class="section-head"><h2 class="section-label">Practice</h2></div>
       <div class="practice">
         <a :href="profile.links.thm" target="_blank" rel="noopener noreferrer" class="card thm">
           <img :src="profile.links.thmBadge" alt="TryHackMe profile badge for Harmonic66: top 2%" width="400" height="171" loading="lazy" />
         </a>
         <a :href="profile.links.htb" target="_blank" rel="noopener noreferrer" class="card htb">
           <span class="p-icon" aria-hidden="true"><i class="pi pi-box"></i></span>
-          <span class="p-eyebrow font-mono">Hack The Box</span>
-          <span class="p-title">Hands-on machines and challenges</span>
-          <span class="p-link font-mono">View profile <i class="pi pi-arrow-up-right"></i></span>
+          <span class="p-title">Hack The Box</span>
+          <span class="p-link">View profile <i class="pi pi-arrow-up-right"></i></span>
         </a>
       </div>
     </section>
 
     <!-- Awards -->
-    <section v-reveal class="block">
-      <div class="section-head"><h2 class="section-label">/ Competitions & Awards</h2><span class="section-note font-mono">{{ awards.length }} entries · 2022–now</span></div>
-      <div class="filters" role="tablist">
-        <button
-          v-for="f in (['All', 'Cybersecurity', 'Hackathon'] as const)"
-          :key="f"
-          role="tab"
-          :aria-selected="awardFilter === f"
-          :class="['filter-btn', { active: awardFilter === f }]"
-          @click="awardFilter = f"
-        >
-          {{ f }}
-        </button>
-      </div>
-      <TransitionGroup tag="ul" name="list" class="award-list dim-group">
+    <section class="block">
+      <div class="section-head"><h2 class="section-label">Competitions & Awards</h2></div>
+      <FilterBar v-model="awardFilter" :options="AWARDS" label="Filter results by type" class="award-filters" />
+      <ul class="award-list">
         <li v-for="a in shownAwards" :key="a.title" class="award">
-          <span class="award-year font-mono">{{ a.year }}</span>
+          <span class="award-year">{{ a.year }}</span>
           <span class="award-title">
             {{ a.title }}
-            <a v-if="a.press" :href="a.press.url" target="_blank" rel="noopener noreferrer" class="press font-mono" :title="`News: ${a.press.source}`">news <i class="pi pi-arrow-up-right"></i></a>
+            <a v-if="a.press" :href="a.press.url" target="_blank" rel="noopener noreferrer" class="press" :title="`News: ${a.press.source}`">news <i class="pi pi-arrow-up-right"></i></a>
           </span>
           <span class="award-result">{{ a.result }}</span>
         </li>
-      </TransitionGroup>
+      </ul>
     </section>
 
     <!-- Education / Leadership / Certs / Connect -->
-    <section v-reveal class="grid">
+    <section class="grid">
       <div>
-        <h2 class="section-label num">/ Education</h2>
+        <h2 class="section-label">Education</h2>
         <div class="track">
           <div v-for="e in education" :key="e.school" class="entry">
             <div class="entry-title">{{ e.school }}</div>
             <div class="entry-sub">{{ e.degree }}</div>
-            <div class="entry-meta font-mono">{{ e.period }} · GPA {{ e.gpa }}</div>
+            <div class="entry-meta">{{ e.period }} · GPA {{ e.gpa }}</div>
             <div class="entry-note">{{ e.note }}</div>
           </div>
         </div>
       </div>
 
       <div>
-        <h2 class="section-label num">/ Leadership</h2>
+        <h2 class="section-label">Leadership</h2>
         <div class="track">
           <div v-for="l in leadership" :key="l.title" class="entry">
             <div class="entry-title">{{ l.title }}</div>
             <div class="entry-sub">{{ l.role }}</div>
-            <div class="entry-meta font-mono">{{ l.year }}</div>
+            <div class="entry-meta">{{ l.year }}</div>
             <ul class="entry-points">
               <li v-for="p in l.points" :key="p">{{ p }}</li>
             </ul>
@@ -127,7 +125,7 @@ const connect = [
       </div>
 
       <div>
-        <h2 class="section-label num">/ Certifications</h2>
+        <h2 class="section-label">Certifications</h2>
         <div class="stack-list">
           <component
             :is="c.url ? 'a' : 'div'"
@@ -141,9 +139,9 @@ const connect = [
             <img v-if="c.badge" :src="c.badge" :alt="`${c.name} badge`" class="cert-badge" width="56" height="56" loading="lazy" />
             <div class="cert-body">
               <div class="entry-title">{{ c.name }}</div>
-              <div class="entry-meta font-mono">{{ c.issuer }} · {{ c.year }}</div>
-              <div v-if="c.id || c.note" class="cert-id font-mono">{{ c.id ? `ID ${c.id}` : c.note }}</div>
-              <span v-if="c.url" class="cert-view font-mono">
+              <div class="entry-meta">{{ c.issuer }} · {{ c.year }}</div>
+              <div v-if="c.id || c.note" class="cert-id">{{ c.id ? `ID ${c.id}` : c.note }}</div>
+              <span v-if="c.url" class="cert-view">
                 {{ c.url.includes('credly') ? 'Verify on Credly' : 'View certificate' }} <i class="pi pi-arrow-up-right"></i>
               </span>
             </div>
@@ -152,7 +150,7 @@ const connect = [
       </div>
 
       <div>
-        <h2 class="section-label num">/ Connect</h2>
+        <h2 class="section-label">Connect</h2>
         <div class="stack-list">
           <a
             v-for="c in connect"
@@ -165,7 +163,7 @@ const connect = [
             <i :class="['pi', c.icon]"></i>
             <div class="link-inner">
               <span class="link-title">{{ c.title }}</span>
-              <span class="link-text font-mono">{{ c.text }}</span>
+              <span class="link-text">{{ c.text }}</span>
             </div>
             <i class="pi pi-arrow-up-right arrow-icon"></i>
           </a>
@@ -197,26 +195,12 @@ const connect = [
   height: auto;
   aspect-ratio: 1 / 1.1;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--line);
 }
 
-.accent-line {
-  position: absolute;
-  bottom: -8px;
-  right: -8px;
-  width: 55%;
-  height: 55%;
-  border-right: 2px solid rgba(235, 94, 40, 0.5);
-  border-bottom: 2px solid rgba(235, 94, 40, 0.5);
-  border-radius: 0 0 12px 0;
-  pointer-events: none;
-}
-
 .badge {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.8rem;
   color: var(--accent-text);
   font-weight: 600;
   margin-bottom: 0.75rem;
@@ -240,7 +224,7 @@ const connect = [
 }
 
 .bio-text .meta {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -267,10 +251,30 @@ const connect = [
   font-size: 0.88rem;
 }
 
-.chips {
+.skill-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.6rem 0.5rem;
+}
+
+.skill-items li {
+  display: flex;
+}
+
+/* a logo that opens the row lines up with the text above it */
+.skill-items li:first-child .logo {
+  margin-left: 0;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  margin: 0 0.4rem;
+  fill: var(--ink-2);
 }
 
 .practice {
@@ -302,17 +306,6 @@ const connect = [
   min-height: 100%;
 }
 
-/* faint dot grid so the card carries the same visual weight as the TryHackMe badge beside it */
-.htb::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.4px);
-  background-size: 14px 14px;
-  mask-image: linear-gradient(135deg, #000 0%, transparent 65%);
-  pointer-events: none;
-}
-
 .p-icon {
   position: relative;
   display: grid;
@@ -330,14 +323,6 @@ const connect = [
   position: relative;
 }
 
-.p-eyebrow {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
 .p-title {
   font-size: 1.1rem;
   font-weight: 700;
@@ -345,7 +330,7 @@ const connect = [
 }
 
 .p-link {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -362,42 +347,6 @@ const connect = [
   }
 }
 
-.filters {
-  display: flex;
-  gap: 1.75rem;
-  margin-bottom: 1rem;
-}
-
-.filter-btn {
-  font-family: var(--font-sans);
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  cursor: pointer;
-  padding: 0 0 0.35rem;
-  border-bottom: 2px solid transparent;
-  transition: color 0.3s, border-color 0.3s;
-}
-
-.filter-btn:hover,
-.filter-btn.active {
-  color: var(--accent-text);
-}
-
-.filter-btn.active {
-  border-color: var(--accent);
-}
-
-.award-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .award {
   display: grid;
   grid-template-columns: 3.5rem 1fr auto;
@@ -408,7 +357,7 @@ const connect = [
 }
 
 .award-year {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -420,11 +369,10 @@ const connect = [
   padding: 0.05rem 0.4rem;
   border: 1px solid var(--line);
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--muted);
   vertical-align: middle;
-  transition: color 0.2s, border-color 0.2s;
 }
 
 .press .pi {
@@ -448,19 +396,6 @@ const connect = [
   text-align: right;
 }
 
-.list-enter-active,
-.list-leave-active {
-  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
-}
-.list-enter-from,
-.list-leave-to {
-  opacity: 0;
-  transform: translateY(8px);
-}
-.list-leave-active {
-  position: absolute;
-}
-
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -468,7 +403,7 @@ const connect = [
 }
 
 .track {
-  border-left: 2px solid rgba(235, 94, 40, 0.3);
+  border-left: 1px solid var(--line);
   padding-left: 1.2rem;
   display: flex;
   flex-direction: column;
@@ -489,7 +424,7 @@ const connect = [
 }
 
 .entry-meta {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -528,7 +463,7 @@ const connect = [
   object-fit: contain;
   /* badges are transparent PNGs drawn for light backgrounds: give them a light plate */
   padding: 5px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--line);
 }
@@ -538,7 +473,7 @@ const connect = [
 }
 
 .cert-id {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin-top: 0.3rem;
 }
@@ -548,7 +483,7 @@ const connect = [
   align-items: center;
   gap: 0.35rem;
   margin-top: 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--accent-text);
 }
@@ -582,21 +517,15 @@ const connect = [
 
 .link-text {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .arrow-icon {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--accent-text);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.link-row:hover .arrow-icon {
-  opacity: 1;
 }
 
 @media (max-width: 768px) {
@@ -622,5 +551,10 @@ const connect = [
     grid-column: 2;
     text-align: left;
   }
+}
+.award-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 </style>

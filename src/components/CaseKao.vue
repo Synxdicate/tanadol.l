@@ -67,8 +67,8 @@ const cases = [
 <template>
   <div class="page case">
     <header class="page-header">
-      <router-link to="/project" class="back font-mono"><i class="pi pi-arrow-left" aria-hidden="true"></i> All projects</router-link>
-      <p class="eyebrow font-mono">Case study · QA</p>
+      <router-link to="/project" class="back"><i class="pi pi-arrow-left" aria-hidden="true"></i> All projects</router-link>
+      <p class="eyebrow">Case study · QA</p>
       <h1 class="page-title">Kao</h1>
       <p class="lead">
         A running and strength coach I built, and how I test it: unit tests for the training rules,
@@ -76,7 +76,7 @@ const cases = [
       </p>
       <dl class="facts">
         <div v-for="f in facts" :key="f.k">
-          <dt class="font-mono">{{ f.k }}</dt>
+          <dt>{{ f.k }}</dt>
           <dd>{{ f.v }}</dd>
         </div>
       </dl>
@@ -87,7 +87,7 @@ const cases = [
     </header>
 
     <section class="block">
-      <div class="section-head"><h2 class="section-label">/ The app</h2></div>
+      <div class="section-head"><h2 class="section-label">The app</h2></div>
       <p class="prose">
         Kao (ก้าว, "step") plans running and strength training: GPS run tracking with voice cues, programs from a first
         5K to a marathon, plans that adjust for injuries, heat and air-quality checks, and a nutrition log with Thai
@@ -96,30 +96,30 @@ const cases = [
     </section>
 
     <section class="block">
-      <div class="section-head"><h2 class="section-label">/ Test layers</h2></div>
-      <ol v-reveal.stagger class="layers">
+      <div class="section-head"><h2 class="section-label">Test layers</h2></div>
+      <ol class="layers">
         <li v-for="(l, i) in layers" :key="l.name" class="card layer">
-          <span class="layer-no font-mono">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="layer-no">{{ String(i + 1).padStart(2, '0') }}</span>
           <h3>{{ l.name }}</h3>
-          <span class="tool font-mono">{{ l.tool }}</span>
+          <span class="tool">{{ l.tool }}</span>
           <p>{{ l.text }}</p>
         </li>
       </ol>
     </section>
 
     <section class="block">
-      <div class="section-head"><h2 class="section-label">/ Rules written as tests</h2><span class="section-note font-mono">quoted from the repo</span></div>
+      <div class="section-head"><h2 class="section-label">Rules written as tests</h2><span class="section-note">quoted from the repo</span></div>
       <article v-for="c in cases" :key="c.title" class="case-item">
         <h3>{{ c.title }}</h3>
         <p class="prose">{{ c.why }}</p>
-        <ul class="tests font-mono">
+        <ul class="tests mono">
           <li v-for="t in c.tests" :key="t"><span class="pass" aria-hidden="true">✓</span> {{ t }}</li>
         </ul>
       </article>
     </section>
 
     <section class="block">
-      <div class="section-head"><h2 class="section-label">/ CI pipeline</h2><span class="section-note font-mono">.github/workflows/ci.yml</span></div>
+      <div class="section-head"><h2 class="section-label">CI pipeline</h2><span class="section-note">.github/workflows/ci.yml</span></div>
       <ProjectArt name="Kao (ก้าว)" />
       <p class="prose caption">
         GitHub Actions runs lint (oxlint), the unit tests, a production build and the Playwright suites on every push
@@ -135,7 +135,7 @@ const cases = [
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin-bottom: 1.5rem;
 }
@@ -146,9 +146,7 @@ const cases = [
 
 .eyebrow {
   margin: 0 0 1rem; /* the script title's tall capitals reach up into this gap */
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--accent-text);
 }
 
@@ -170,7 +168,7 @@ const cases = [
   gap: 1px;
   margin: 0 0 1.75rem;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--line);
 }
@@ -181,9 +179,7 @@ const cases = [
 }
 
 .facts dt {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -225,7 +221,7 @@ const cases = [
 }
 
 .layer-no {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--accent-text);
 }
 
@@ -235,7 +231,7 @@ const cases = [
 }
 
 .tool {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -267,9 +263,9 @@ const cases = [
   margin: 1rem 0 0;
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 3%, var(--card));
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.6;
   color: var(--ink-2);
   overflow-wrap: anywhere;

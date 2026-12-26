@@ -1,8 +1,11 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { GET as api } from './api/index'
 import { parseArticle, toMeta, type ArticleMeta } from './src/data/parseArticle'
+import { noteText } from './src/data/noteText'
+import { parseNote, renderNotes } from './src/data/renderNotes'
 import { PAGES, SITE, tabTitle } from './src/data/pages'
 
 const ESSAYS = resolve(__dirname, 'src/content/articles')
@@ -35,6 +38,31 @@ function articleIndex(): Plugin {
         server.ws.send({ type: 'full-reload' })
       }
       server.watcher.on('add', refresh).on('change', refresh).on('unlink', refresh)
+    },
+  }
+}
+
+const NOTES = resolve(__dirname, 'src/content/notes')
+const NOTE_IMAGES = resolve(__dirname, 'public/notes')
+const noteSources = () =>
+  readdirSync(NOTES)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => ({ slug: f.replace(/\.md$/, ''), raw: readFileSync(resolve(NOTES, f), 'utf8') }))
+const readNotes = () => renderNotes(noteSources(), existsSync(NOTE_IMAGES) ? readdirSync(NOTE_IMAGES) : [])
+
+// `virtual:notes`: the published Obsidian notes as HTML (loaded by the notes pages only).
+// `virtual:note-index`: the same list without the text, for the search palette.
+function notes(): Plugin {
+  const ids = ['virtual:notes', 'virtual:note-index']
+  return {
+    name: 'notes',
+    resolveId: (id) => (ids.includes(id) ? '\0' + id : undefined),
+    load(id) {
+      if (!ids.includes(id.slice(1)) || id[0] !== '\0') return
+      for (const f of readdirSync(NOTES)) this.addWatchFile(resolve(NOTES, f))
+      const all = readNotes()
+      const data = id.endsWith('index') ? all.map(({ slug, title, folder, tags }) => ({ slug, title, folder, tags })) : all
+      return `export default ${JSON.stringify(data)}`
     },
   }
 }
@@ -113,6 +141,10 @@ function pageHeads(): Plugin {
           article: a,
         })
       }
+      for (const src of noteSources()) {
+        const n = parseNote(src)
+        heads.push({ path: `/notes/${n.slug}`, title: n.title, description: noteText(n) })
+      }
       for (const h of heads) {
         const dir = resolve(outDir, '.' + h.path)
         mkdirSync(dir, { recursive: true })
@@ -122,7 +154,44 @@ function pageHeads(): Plugin {
   }
 }
 
+// The text fonts of the first screen start loading with the HTML instead of after the CSS, so
+// the words don't change shape once the page is already showing.
+function preloadFonts(): Plugin {
+  return {
+    name: 'preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, { bundle }) =>
+        Object.keys(bundle ?? {})
+          .filter((f) => /ibm-plex-sans-latin-(400|600|700)-normal.*\.woff2$/.test(f))
+          .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: '/' + f, crossorigin: '' }, injectTo: 'head' as const })),
+    },
+  }
+}
+
+// Serves the Elysia API (api/index.ts) from the Vite dev and preview servers. On Vercel the
+// same handler runs as a function.
+function apiServer(): Plugin {
+  const handle: Connect.NextHandleFunction = async (req, res, next) => {
+    if (!req.url?.startsWith('/api/')) return next()
+    if (req.method !== 'GET') return void res.writeHead(405).end()
+    try {
+      const out = await api(new Request(new URL(req.url, 'http://localhost')))
+      res.writeHead(out.status, Object.fromEntries(out.headers))
+      res.end(await out.text())
+    } catch (e) {
+      next(e)
+    }
+  }
+  return {
+    name: 'api-server',
+    configureServer: (server) => void server.middlewares.use(handle),
+    configurePreviewServer: (server) => void server.middlewares.use(handle),
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), articleIndex(), pageHeads()],
+  plugins: [vue(), articleIndex(), notes(), preloadFonts(), pageHeads(), apiServer()],
 })

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // ⌘K / Ctrl+K command palette: jump to any page, essay, project or book, or run an action
-// (theme, music, cat, copy email, CV). Also opens with "/" when not typing in a field.
+// (theme, copy email, CV). Also opens with "/" when not typing in a field.
 // Actions talk to the rest of the app through window CustomEvents ("site:*").
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { articles } from '../data/articleIndex'
+import { noteIndex } from '../data/noteIndex'
 import { books } from '../data/books'
 import { profile, projects } from '../data/profile'
 
 interface Item {
-  group: 'Pages' | 'Actions' | 'Essays' | 'Projects' | 'Books'
+  group: 'Pages' | 'Actions' | 'Essays' | 'Projects' | 'Notes' | 'Books'
   label: string
   hint?: string
   icon: string
@@ -39,6 +40,7 @@ const items = computed<Item[]>(() => [
   { group: 'Pages', label: 'About', icon: 'pi-user', keywords: 'skills awards education certifications', run: () => go('/about') },
   { group: 'Pages', label: 'Projects', icon: 'pi-code', run: () => go('/project') },
   { group: 'Pages', label: 'Articles', icon: 'pi-pencil', keywords: 'essays writing บทความ', run: () => go('/article') },
+  { group: 'Pages', label: 'Notes', icon: 'pi-file-edit', keywords: 'obsidian ccna study โน้ต', run: () => go('/notes') },
   { group: 'Pages', label: 'Bookshelf', icon: 'pi-book', keywords: 'books reading หนังสือ', run: () => go('/books') },
   { group: 'Pages', label: 'Resume', icon: 'pi-file', keywords: 'cv', run: () => go('/resume') },
   ...projects
@@ -53,9 +55,6 @@ const items = computed<Item[]>(() => [
     })),
 
   { group: 'Actions', label: 'Toggle dark / light theme', icon: 'pi-moon', keywords: 'theme dark light mode', run: () => emit('site:toggle-theme') },
-  { group: 'Actions', label: 'Play / pause the piano', icon: 'pi-play', keywords: 'music bach sound', run: () => emit('site:toggle-music') },
-  { group: 'Actions', label: 'Next piece', icon: 'pi-step-forward', keywords: 'music skip song', run: () => emit('site:next-music') },
-  { group: 'Actions', label: 'Call the cat / send it home', icon: 'pi-home', keywords: 'cat แมว', run: () => emit('site:toggle-cat') },
   {
     group: 'Actions',
     label: 'Copy email address',
@@ -64,14 +63,7 @@ const items = computed<Item[]>(() => [
     keywords: 'contact mail',
     run: () => navigator.clipboard?.writeText(profile.email).then(() => say('Email copied')),
   },
-  // one entry per internship track, each opening that track's PDF
-  ...profile.resumes.map<Item>((r) => ({
-    group: 'Actions',
-    label: `Download CV: ${r.track}`,
-    icon: 'pi-download',
-    keywords: 'resume cv pdf ' + r.track,
-    run: () => external(r.file),
-  })),
+  { group: 'Actions', label: 'Download CV', icon: 'pi-download', keywords: 'resume cv pdf', run: () => external(profile.resume) },
   { group: 'Actions', label: 'Open GitHub', hint: 'Synxdicate', icon: 'pi-github', run: () => external(profile.links.github) },
 
   ...articles.map<Item>((a) => ({
@@ -90,6 +82,14 @@ const items = computed<Item[]>(() => [
     keywords: p.stack.join(' ') + ' ' + p.desc,
     // a project with a write-up on this site opens that; the rest open the live app or the code
     run: () => (p.caseStudy ? go(p.caseStudy) : external(p.demo || p.github || profile.links.github)),
+  })),
+  ...noteIndex.map<Item>((n) => ({
+    group: 'Notes',
+    label: n.title,
+    hint: n.folder,
+    icon: 'pi-file-edit',
+    keywords: n.tags.join(' '),
+    run: () => go(`/notes/${n.slug}`),
   })),
   ...books.map<Item>((b) => ({
     group: 'Books',
@@ -121,7 +121,7 @@ const results = computed(() => {
 
 // group headings in display order
 const grouped = computed(() => {
-  const order: Item['group'][] = ['Pages', 'Actions', 'Essays', 'Projects', 'Books']
+  const order: Item['group'][] = ['Pages', 'Actions', 'Essays', 'Projects', 'Notes', 'Books']
   let n = 0
   return order
     .map((g) => ({ g, rows: results.value.filter((r) => r.group === g).map((item) => ({ item, index: n++ })) }))
@@ -192,7 +192,6 @@ defineExpose({ isMac })
 
 <template>
   <Teleport to="body">
-    <Transition name="palette">
       <div v-if="open" class="overlay" @mousedown.self="hide">
         <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
           <div class="search">
@@ -201,18 +200,18 @@ defineExpose({ isMac })
               ref="input"
               v-model="query"
               type="text"
-              placeholder="Search pages, essays, projects, books… or type an action"
+              placeholder="Search pages, essays, projects, notes, books… or type an action"
               aria-label="Search"
               aria-controls="palette-list"
               :aria-activedescendant="`cmd-${active}`"
               @keydown="onListKey"
             />
-            <kbd class="font-mono">esc</kbd>
+            <kbd>esc</kbd>
           </div>
 
           <div id="palette-list" ref="list" class="results" role="listbox">
             <template v-for="grp in grouped" :key="grp.g">
-              <div class="group font-mono">{{ grp.g }}</div>
+              <div class="group">{{ grp.g }}</div>
               <button
                 v-for="row in grp.rows"
                 :id="`cmd-${row.index}`"
@@ -232,17 +231,14 @@ defineExpose({ isMac })
             <p v-if="!results.length" class="empty">Nothing matches “{{ query }}”.</p>
           </div>
 
-          <div class="foot font-mono">
+          <div class="foot">
             <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
             <span><kbd>↵</kbd> open</span>
             <span><kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd><kbd>K</kbd> toggle</span>
           </div>
         </div>
       </div>
-    </Transition>
-    <Transition name="toast">
-      <div v-if="toast" class="toast font-mono" role="status">{{ toast }}</div>
-    </Transition>
+      <div v-if="toast" class="toast" role="status">{{ toast }}</div>
   </Teleport>
 </template>
 
@@ -256,8 +252,6 @@ defineExpose({ isMac })
   align-items: flex-start;
   padding: max(10vh, 60px) 16px 16px;
   background: color-mix(in srgb, var(--ink) 25%, transparent);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .palette {
@@ -267,7 +261,7 @@ defineExpose({ isMac })
   flex-direction: column;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 8px;
   box-shadow: 0 30px 80px var(--shadow), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
   overflow: hidden;
 }
@@ -298,7 +292,7 @@ defineExpose({ isMac })
 
 kbd {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   border: 1px solid var(--line);
@@ -315,9 +309,7 @@ kbd {
 
 .group {
   padding: 0.7rem 0.6rem 0.3rem;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -361,7 +353,7 @@ kbd {
 
 .hint {
   margin-left: auto;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -370,7 +362,7 @@ kbd {
 }
 
 .enter {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   margin-left: 0.4rem;
 }
 
@@ -386,7 +378,7 @@ kbd {
   gap: 1.1rem;
   padding: 0.6rem 1rem;
   border-top: 1px solid var(--line);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -404,35 +396,8 @@ kbd {
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   box-shadow: 0 10px 30px var(--shadow);
-}
-
-.palette-enter-active,
-.palette-leave-active {
-  transition: opacity 0.2s ease;
-}
-.palette-enter-active .palette,
-.palette-leave-active .palette {
-  transition: transform 0.25s var(--ease), opacity 0.2s ease;
-}
-.palette-enter-from,
-.palette-leave-to {
-  opacity: 0;
-}
-.palette-enter-from .palette,
-.palette-leave-to .palette {
-  transform: translateY(-8px) scale(0.98);
-}
-
-.toast-enter-active,
-.toast-leave-active {
-  transition: opacity 0.2s, transform 0.25s var(--ease);
-}
-.toast-enter-from,
-.toast-leave-to {
-  opacity: 0;
-  transform: translate(-50%, 8px);
 }
 
 @media (max-width: 640px) {

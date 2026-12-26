@@ -6,11 +6,12 @@ export interface Book {
   category: Category
   author: string
   status: 'Reading' | 'Completed'
+  /** file in public/books/, or '' to show the title in a plain frame */
   coverArt: string
 }
 
 // Covers live in public/books/ (small WebP files) so they never depend on another site.
-// Add new books here — the home page bookshelf splits them into two rows automatically.
+// Add new books here.
 export const books: Book[] = [
   { title: "Animal Farm", category: "Literature", author: "George Orwell", status: "Completed", coverArt: "/books/animal-farm.webp" },
   { title: "1984", category: "Literature", author: "George Orwell", status: "Reading", coverArt: "/books/1984.webp" },
@@ -23,8 +24,8 @@ export const books: Book[] = [
   { title: "White nights", category: "Literature", author: "Fyodor Dostoevsky", status: "Reading", coverArt: "/books/white-nights.webp" },
   { title: "สามก๊ก", category: "Epics", author: "ล่อกวนตง", status: "Reading", coverArt: "/books/book-c7298223.webp" },
   { title: "Thinking, Fast and Slow", category: "Mind & Learning", author: "Daniel Kahneman", status: "Reading", coverArt: "/books/thinking-fast-and-slow.webp" },
-  { title: "Hidden Potential", category: "Mind & Learning", author: "Adam Grant", status: "Completed", coverArt: "https://www.asiabooks.com/media/catalog/product/cache/a5ac216be58c0cbce1cb04612ece96dc/9/7/9780753560051.jpg" },
-  { title: "Same as Ever", category: "Economics & Money", author: "Morgan Housel", status: "Reading", coverArt: "https://www.asiabooks.com/media/catalog/product/cache/a5ac216be58c0cbce1cb04612ece96dc/9/7/9780593716229.jpg" },
+  { title: "Hidden Potential", category: "Mind & Learning", author: "Adam Grant", status: "Completed", coverArt: "" },
+  { title: "Same as Ever", category: "Economics & Money", author: "Morgan Housel", status: "Reading", coverArt: "" },
   { title: "Economics The User's Guide", category: "Economics & Money", author: "Ha-Joon Chang", status: "Reading", coverArt: "/books/economics-the-user-s-guide.webp" },
   { title: "The Book of Five Rings", category: "Philosophy", author: "Miyamoto Musashi", status: "Reading", coverArt: "/books/the-book-of-five-rings.webp" },
   { title: "mahabharata สงครามมหาภารตะ", category: "Epics", author: "Vyasa", status: "Reading", coverArt: "/books/mahabharata.webp" },

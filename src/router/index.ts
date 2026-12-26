@@ -1,4 +1,3 @@
-import { nextTick } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import Home from '../components/Home.vue'
 import { findArticle } from '../data/articleIndex'
@@ -14,6 +13,14 @@ const routes: RouteRecordRaw[] = [
   { path: '/project/kao', name: 'CaseKao', component: () => import('../components/CaseKao.vue'), meta: PAGES['/project/kao'] },
   { path: '/article', name: 'Article', component: () => import('../components/Article.vue'), meta: PAGES['/article'] },
   { path: '/article/:slug', name: 'ArticleDetail', component: () => import('../components/ArticleDetail.vue'), meta: { title: 'Article' } },
+  {
+    path: '/notes',
+    component: () => import('../components/NotesLayout.vue'),
+    children: [
+      { path: '', name: 'Notes', component: () => import('../components/Notes.vue'), meta: PAGES['/notes'] },
+      { path: ':slug', name: 'NoteDetail', component: () => import('../components/NoteDetail.vue'), meta: { title: 'Notes' } },
+    ],
+  },
   { path: '/books', name: 'Books', component: () => import('../components/Books.vue'), meta: PAGES['/books'] },
   { path: '/resume', name: 'Resume', component: () => import('../components/Resume.vue'), meta: PAGES['/resume'] },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../components/NotFound.vue'), meta: { title: 'Not found' } },
@@ -23,12 +30,10 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior(to, from, saved) {
-    // in-page jumps (footnotes) glide; a new page starts at the top instantly — the
-    // global `scroll-behavior: smooth` would otherwise scroll the new page up visibly
-    if (to.hash && to.path === from.path) return { el: to.hash, top: 110, behavior: 'smooth' }
-    if (saved) return { ...saved, behavior: 'instant' }
-    if (to.hash) return { el: to.hash, top: 110, behavior: 'instant' }
-    return { top: 0, behavior: 'instant' }
+    if (saved) return saved
+    if (to.path === from.path && !to.hash && to.query.view === from.query.view) return false // only a filter changed
+    if (to.hash) return { el: to.hash, top: 90 }
+    return { top: 0 }
   },
 })
 
@@ -48,10 +53,15 @@ const setCanonical = (path: string) => {
   if (link) link.href = SITE + (path === '/' ? '/' : path.replace(/\/$/, ''))
 }
 
+// keyboard and screen-reader users continue from the new page, not from the old link
+router.afterEach((to, from) => {
+  if (from.matched.length && to.path !== from.path && !to.hash) document.getElementById('main')?.focus({ preventScroll: true })
+})
+
 router.afterEach((to) => {
   if (to.name !== 'NotFound') setCanonical(to.path)
   if (to.meta.description) setDescription(to.meta.description as string)
-  if (to.name === 'ArticleDetail') return // that page sets its own title
+  if (to.name === 'ArticleDetail' || to.name === 'NoteDetail') return // those pages set their own title
   const title = to.meta.title as string | undefined
   document.title = title ? tabTitle(title) : 'Tanadol Langputeh'
 })
@@ -104,45 +114,6 @@ router.afterEach(() => {
   }
 })
 
-// ---------- smooth page changes ----------
-// Where the browser supports View Transitions, the old and new page cross-fade with a
-// small lift; the header, turntable and cat are named layers, so they stay still.
-// (Hash-only jumps such as footnotes don't animate.)
-type VT = { finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void> }
-type VTDocument = Document & { startViewTransition?: (cb: () => Promise<void>) => VT }
-const vtDoc = document as VTDocument
-const canTransition = () =>
-  !!vtDoc.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-let finishTransition: (() => void) | null = null
-
-router.beforeResolve((to, from) => {
-  if (!canTransition() || !from.matched.length || to.path === from.path) return
-  return new Promise<void>((resolve) => {
-    document.documentElement.classList.add('vt-route')
-    const t = vtDoc.startViewTransition!(
-      () =>
-        new Promise<void>((done) => {
-          finishTransition = done
-          resolve() // let the navigation continue; the snapshot of the new page waits for done()
-        }),
-    )
-    // a quick second click skips the running transition: that's expected, not an error
-    t.ready.catch(() => {})
-    t.updateCallbackDone.catch(() => {})
-    t.finished.finally(() => document.documentElement.classList.remove('vt-route'))
-  })
-})
-
-router.afterEach(() => {
-  if (!finishTransition) return
-  const done = finishTransition
-  finishTransition = null
-  // wait for the new page to render and the router to apply the scroll position.
-  // (Not requestAnimationFrame: rendering is paused during a view transition, so rAF
-  // would wait for the transition while the transition waits for us.)
-  nextTick(() => setTimeout(done, 0))
-})
-
 // ---------- prefetch every page when the browser is idle ----------
 // Page code is split per route; fetching it ahead makes menu clicks instant.
 router.isReady().then(() => {
@@ -150,7 +121,7 @@ router.isReady().then(() => {
     (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ??
     ((cb: () => void) => setTimeout(cb, 1500))
   idle(() => {
-    for (const r of routes) {
+    for (const r of routes.flatMap((r) => [r, ...(r.children ?? [])])) {
       if (typeof r.component === 'function') (r.component as () => Promise<unknown>)().catch(() => {})
     }
   })

@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { articles, readMinutes } from '../data/articleIndex'
 import { profile } from '../data/profile'
+import FilterBar from './FilterBar.vue'
+import { useFilterQuery } from '../filterQuery'
 import ArticleCover from './ArticleCover.vue'
 import { getProgress } from '../data/readingProgress'
 
-const selectedTag = ref('All')
-const allTags = computed(() => ['All', ...new Set(articles.flatMap((a) => a.tags))])
+const allTags = ['All', ...new Set(articles.flatMap((a) => a.tags))]
+const selectedTag = useFilterQuery('tag', allTags)
 const shown = computed(() =>
   selectedTag.value === 'All' ? articles : articles.filter((a) => a.tags.includes(selectedTag.value)),
 )
@@ -19,27 +21,15 @@ const formatDate = (iso: string) =>
   <div class="page">
     <header class="page-header">
       <h1 class="page-title">Articles</h1>
-      <p class="page-subtitle">Essays on philosophy, mathematical logic, and political theory — written in Thai.</p>
     </header>
 
-    <div class="filters" role="tablist">
-      <button
-        v-for="tag in allTags"
-        :key="tag"
-        role="tab"
-        :aria-selected="selectedTag === tag"
-        :class="['filter-btn', { active: selectedTag === tag }]"
-        @click="selectedTag = tag"
-      >
-        {{ tag }}
-      </button>
-    </div>
+    <FilterBar v-model="selectedTag" :options="allTags" label="Filter essays by subject" />
 
-    <TransitionGroup name="list" tag="div" class="feed dim-group">
+    <div class="feed">
       <router-link v-for="a in shown" :key="a.slug" :to="`/article/${a.slug}`" class="row">
         <ArticleCover :slug="a.slug" compact class="thumb" />
         <div class="body">
-          <div class="meta font-mono">
+          <div class="meta">
             <span class="cat">{{ a.course }}</span>
             <time :datetime="a.date">{{ formatDate(a.date) }}</time>
             <span class="mins">{{ readMinutes(a) }} min read</span>
@@ -58,51 +48,16 @@ const formatDate = (iso: string) =>
           </div>
         </div>
       </router-link>
-    </TransitionGroup>
+    </div>
 
     <p class="blog-note">
-      More notes on the
-      <a :href="profile.links.blog" target="_blank" rel="noopener noreferrer">blog <i class="pi pi-arrow-up-right"></i></a>
-      · Follow new essays via <a href="/rss.xml">RSS <i class="pi pi-rss"></i></a>
+      <a :href="profile.links.blog" target="_blank" rel="noopener noreferrer">Blog <i class="pi pi-arrow-up-right"></i></a>
+      · <a href="/rss.xml">RSS <i class="pi pi-rss"></i></a>
     </p>
   </div>
 </template>
 
 <style scoped>
-.filters {
-  display: flex;
-  gap: 1.75rem;
-  overflow-x: auto;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
-  scrollbar-width: none;
-}
-
-.filter-btn {
-  font-family: var(--font-sans);
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  cursor: pointer;
-  padding: 0 0 0.6rem;
-  border-bottom: 2px solid transparent;
-  white-space: nowrap;
-  transition: color 0.3s, border-color 0.3s;
-}
-
-.filter-btn.active,
-.filter-btn:hover {
-  color: var(--accent-text);
-}
-
-.filter-btn.active {
-  border-color: var(--accent);
-}
-
 .feed {
   display: flex;
   flex-direction: column;
@@ -121,7 +76,7 @@ const formatDate = (iso: string) =>
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.9rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -159,8 +114,6 @@ const formatDate = (iso: string) =>
 .cat {
   color: var(--accent-text);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .title {
@@ -168,7 +121,6 @@ const formatDate = (iso: string) =>
   font-size: 1.45rem;
   line-height: 1.55;
   margin: 0.5rem 0 0.25rem;
-  transition: color 0.3s;
 }
 
 .en {
@@ -182,6 +134,7 @@ const formatDate = (iso: string) =>
   color: var(--ink-2);
   font-size: 0.95rem;
   line-height: 1.85;
+  max-width: 72ch;
   margin: 0 0 1.25rem;
 }
 
@@ -205,21 +158,15 @@ const formatDate = (iso: string) =>
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  transition: color 0.3s;
 }
 
 .read .pi {
-  font-size: 0.75rem;
-  transition: transform 0.3s var(--ease);
+  font-size: 0.8rem;
 }
 
 .row:hover .title,
 .row:hover .read {
   color: var(--accent-text);
-}
-
-.row:hover .read .pi {
-  transform: translateX(4px);
 }
 
 .blog-note {
@@ -237,38 +184,10 @@ const formatDate = (iso: string) =>
   color: var(--accent-text);
 }
 
-.list-enter-active,
-.list-leave-active {
-  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
-}
-.list-enter-from,
-.list-leave-to {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.thumb {
-  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
-}
-
-.row:hover .thumb {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px var(--shadow);
-}
-
 @media (max-width: 720px) {
   .row {
     grid-template-columns: 1fr;
     gap: 1.25rem;
-  }
-}
-
-/* fade the right edge so it's clear the tag row scrolls sideways on phones */
-@media (max-width: 640px) {
-  .filters {
-    mask-image: linear-gradient(to right, #000 85%, transparent);
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-    padding-right: 2rem;
   }
 }
 </style>

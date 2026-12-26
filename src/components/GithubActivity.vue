@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// "Recently pushed": the latest public repos from the GitHub API, fetched in the browser.
-// Cached for 30 minutes in sessionStorage (the unauthenticated API allows 60 calls/hour),
-// and the section quietly hides itself if GitHub can't be reached.
+// "Recently pushed": the latest public repos, from the site's own API (api/index.ts), which
+// asks GitHub and caches the answer for every visitor. Also kept for 30 minutes in
+// sessionStorage, and the section quietly hides itself if the API can't be reached.
 import { onMounted, ref } from 'vue'
+import type { Repo } from '../data/repo'
 import { profile, projects } from '../data/profile'
 
 // Most repos have no description on GitHub, so borrow the one written for the Projects page
@@ -12,39 +13,13 @@ const LOCAL_DESC: Record<string, string> = Object.fromEntries(
     .filter((p) => p.github)
     .map((p) => [p.github!.replace(/\/$/, '').split('/').pop()!.toLowerCase(), p.desc]),
 )
-LOCAL_DESC['tanadol.l'] = 'This website: Vue 3 + TypeScript portfolio with essays, a bookshelf and a pixel cat.'
+LOCAL_DESC['tanadol.l'] = 'This website: Vue 3 + TypeScript portfolio with essays, a reading list and a small Elysia API.'
 const describe = (r: { name: string; description: string | null }) => r.description || LOCAL_DESC[r.name.toLowerCase()] || ''
 
-interface Repo {
-  name: string
-  html_url: string
-  description: string | null
-  language: string | null
-  pushed_at: string
-  stargazers_count: number
-  fork: boolean
-}
-
-const USER = 'Synxdicate'
 const CACHE_KEY = 'gh-recent'
-const SKIP = new Set(['test', 'Synxdicate', 'synxdicate.github.io'])
 
 const repos = ref<Repo[]>([])
 const state = ref<'loading' | 'ready' | 'failed'>('loading')
-
-// GitHub's language colours for the ones used here
-const LANG: Record<string, string> = {
-  Vue: '#41b883',
-  TypeScript: '#3178c6',
-  JavaScript: '#f1e05a',
-  Python: '#3572A5',
-  Go: '#00ADD8',
-  'C++': '#f34b7d',
-  C: '#555555',
-  HTML: '#e34c26',
-  PHP: '#4F5D95',
-  'Jupyter Notebook': '#DA5B0B',
-}
 
 const ago = (iso: string) => {
   const s = (Date.now() - new Date(iso).getTime()) / 1000
@@ -75,12 +50,9 @@ onMounted(async () => {
     /* no cache */
   }
   try {
-    const res = await fetch(`https://api.github.com/users/${USER}/repos?sort=pushed&per_page=12`, {
-      headers: { Accept: 'application/vnd.github+json' },
-    })
+    const res = await fetch('/api/github/recent')
     if (!res.ok) throw new Error(String(res.status))
-    const all = (await res.json()) as Repo[]
-    repos.value = all.filter((r) => !r.fork && !SKIP.has(r.name)).slice(0, 4)
+    repos.value = (await res.json()) as Repo[]
     state.value = repos.value.length ? 'ready' : 'failed'
     try {
       sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), repos: repos.value }))
@@ -96,10 +68,10 @@ onMounted(async () => {
 <template>
   <section v-if="state !== 'failed'" class="gh" aria-label="Recently pushed on GitHub">
     <div class="section-head">
-      <h2 class="section-label">/ Recently pushed</h2>
-      <span class="section-note font-mono">live from GitHub</span>
+      <h2 class="section-label">Recently pushed</h2>
+      <a :href="profile.links.github" target="_blank" rel="noopener noreferrer" class="more-link">All repositories</a>
     </div>
-    <ul class="list dim-group" :aria-busy="state === 'loading'">
+    <ul class="list" :aria-busy="state === 'loading'">
       <template v-if="state === 'loading'">
         <li v-for="i in 4" :key="i" class="card row skeleton" aria-hidden="true"><span></span><span></span></li>
       </template>
@@ -110,9 +82,8 @@ onMounted(async () => {
             {{ r.name }}
           </span>
           <span v-if="describe(r)" class="desc">{{ describe(r) }}</span>
-          <span class="meta font-mono">
+          <span class="meta">
             <span v-if="r.language" class="lang">
-              <span class="dot" :style="{ background: LANG[r.language] ?? 'var(--muted)' }"></span>
               {{ r.language }}
             </span>
             <span v-if="r.stargazers_count" class="stars"><i class="pi pi-star"></i> {{ r.stargazers_count }}</span>
@@ -121,9 +92,6 @@ onMounted(async () => {
         </a>
       </li>
     </ul>
-    <a :href="profile.links.github" target="_blank" rel="noopener noreferrer" class="more-link font-mono">
-      All repositories on GitHub →
-    </a>
   </section>
 </template>
 
@@ -182,7 +150,7 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -191,12 +159,6 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-}
-
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
 }
 
 .skeleton {
@@ -208,9 +170,7 @@ onMounted(async () => {
   display: block;
   height: 10px;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--ink) 10%, transparent), var(--line));
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+  background: var(--line);
 }
 
 .skeleton span:first-child {
@@ -221,33 +181,9 @@ onMounted(async () => {
   width: 75%;
 }
 
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.more-link {
-  display: inline-block;
-  margin-top: 1.1rem;
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.more-link:hover {
-  color: var(--accent-text);
-}
-
 @media (max-width: 640px) {
   .list {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton span {
-    animation: none;
   }
 }
 </style>

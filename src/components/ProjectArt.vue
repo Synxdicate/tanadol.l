@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Small architecture diagrams for the featured projects, drawn from what each project
-// actually does (see src/data/profile.ts). Theme-aware SVG; the "traffic" dashes move
-// slowly unless the visitor prefers reduced motion.
+// actually does (see src/data/profile.ts). Theme-aware SVG.
 defineProps<{ name: string }>()
 </script>
 
@@ -14,12 +13,6 @@ defineProps<{ name: string }>()
         <path d="M 340 100 C 390 100 390 45 448 45" />
         <path d="M 340 100 L 448 100" />
         <path d="M 340 100 C 390 100 390 155 448 155" />
-      </g>
-      <g class="flow">
-        <path d="M 120 100 L 260 100" />
-        <path d="M 448 45 C 390 45 390 100 340 100" />
-        <path d="M 448 100 L 340 100" />
-        <path d="M 448 155 C 390 155 390 100 340 100" />
       </g>
       <g class="node">
         <rect x="40" y="76" width="80" height="48" rx="8" />
@@ -57,11 +50,6 @@ defineProps<{ name: string }>()
         <path d="M 150 100 C 200 100 210 130 250 130" />
         <path d="M 150 100 C 300 100 380 100 448 100" />
       </g>
-      <g class="flow">
-        <path d="M 150 100 C 200 100 210 80 250 80" />
-        <path d="M 150 100 C 200 100 210 130 250 130" />
-        <path d="M 150 100 C 300 100 380 100 448 100" />
-      </g>
       <g class="node">
         <rect x="40" y="76" width="110" height="48" rx="8" class="hot" />
         <rect x="250" y="64" width="110" height="32" rx="6" />
@@ -88,9 +76,6 @@ defineProps<{ name: string }>()
     <!-- Kao: the CI pipeline every push and pull request goes through (GitHub Actions) -->
     <svg v-else-if="name === 'Kao (ก้าว)'" viewBox="0 0 600 200">
       <g class="link">
-        <path d="M 108 100 L 124 100 M 224 100 L 240 100 M 340 100 L 356 100 M 456 100 L 472 100" />
-      </g>
-      <g class="flow">
         <path d="M 108 100 L 124 100 M 224 100 L 240 100 M 340 100 L 356 100 M 456 100 L 472 100" />
       </g>
       <g class="node">
@@ -121,10 +106,6 @@ defineProps<{ name: string }>()
         <path d="M 110 100 L 200 100" />
         <path d="M 290 100 L 380 100" />
       </g>
-      <g class="flow">
-        <path d="M 110 100 L 200 100" />
-        <path d="M 290 100 L 380 100" />
-      </g>
       <g class="node">
         <rect x="30" y="74" width="80" height="52" rx="8" />
         <rect x="200" y="70" width="90" height="60" rx="8" class="hot" />
@@ -150,11 +131,9 @@ defineProps<{ name: string }>()
 <style scoped>
 .art {
   margin: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--line);
-  background:
-    radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 16px 16px,
-    color-mix(in srgb, var(--accent) 3%, var(--bg));
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -169,20 +148,6 @@ svg {
   stroke: var(--ink);
   stroke-opacity: 0.22;
   stroke-width: 2;
-}
-
-.flow path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 4 14;
-  animation: flow 1.6s linear infinite;
-}
-
-@keyframes flow {
-  to {
-    stroke-dashoffset: -18;
-  }
 }
 
 .node rect {
@@ -206,7 +171,7 @@ svg {
 }
 
 .zlabel text {
-  font-family: var(--font-pixel);
+  font-family: var(--font-sans);
   font-size: 10px;
   fill: var(--muted);
 }
@@ -238,7 +203,7 @@ svg {
   fill: var(--line);
 }
 .ok {
-  fill: #5f8f4a;
+  fill: var(--muted);
 }
 .warn {
   fill: var(--accent);
@@ -253,11 +218,5 @@ svg {
 
 .dot {
   fill: var(--accent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flow path {
-    animation: none;
-  }
 }
 </style>

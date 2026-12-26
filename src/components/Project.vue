@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { PROJECT_AREAS, projects, type ProjectArea } from '../data/profile'
+import FilterBar from './FilterBar.vue'
+import { useFilterQuery } from '../filterQuery'
 import ProjectArt from './ProjectArt.vue'
 import pushedAt from '../data/repoActivity.json'
 
@@ -19,19 +21,12 @@ const updated = (p: P) => {
 }
 
 type AreaFilter = 'All' | ProjectArea
-const area = ref<AreaFilter>('All')
+const AREAS: AreaFilter[] = ['All', ...PROJECT_AREAS]
+const area = useFilterQuery('area', AREAS)
 const inArea = (a: AreaFilter) => (a === 'All' ? projects : projects.filter((p) => p.area === a))
 const featured = computed(() => inArea(area.value).filter((p) => p.featured))
 const others = computed(() => inArea(area.value).filter((p) => !p.featured))
 
-// every project keeps one number site-wide, whatever the filter shows
-const num = (p: P) => String(projects.indexOf(p) + 1).padStart(2, '0')
-const AREA_CLASS: Record<ProjectArea, string> = {
-  Security: 'a-sec',
-  Web: 'a-web',
-  'Embedded & IoT': 'a-iot',
-  'Tools & Labs': 'a-lab',
-}
 const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 </script>
 
@@ -39,34 +34,17 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
   <div class="page">
     <header class="page-header">
       <h1 class="page-title">Projects</h1>
-      <p class="page-subtitle">Software I've built and systems I've secured: web apps, an internal PKI, security tooling and IoT.</p>
     </header>
 
-    <div class="chips-bar" role="tablist" aria-label="Filter projects">
-      <button
-        v-for="a in (['All', ...PROJECT_AREAS] as AreaFilter[])"
-        :key="a"
-        role="tab"
-        :aria-selected="area === a"
-        :class="['chip-btn', { active: area === a }]"
-        @click="area = a"
-      >
-        {{ a }} <span class="count font-mono">{{ inArea(a).length }}</span>
-      </button>
-    </div>
+    <FilterBar v-model="area" :options="AREAS" :count="(a) => inArea(a).length" label="Filter projects by area" />
 
     <div v-if="featured.length" class="section-head">
-      <h2 class="section-label">/ Featured</h2>
-      <span class="section-note font-mono">{{ featured.length }} flagship builds</span>
+      <h2 class="section-label">Featured</h2>
     </div>
     <section v-if="featured.length" class="featured">
-      <article v-for="(p, i) in featured" :key="p.name" v-reveal="i * 80" class="card feature">
+      <article v-for="p in featured" :key="p.name" class="card feature">
         <div class="feature-head">
-          <div class="index-row font-mono">
-            <span :class="['num', AREA_CLASS[p.area]]">{{ num(p) }}</span>
-            <span class="area">{{ p.area }}</span>
-          </div>
-          <span class="kind font-mono">{{ p.kind }}</span>
+          <span class="kind">{{ p.kind }}</span>
           <h2>{{ p.name }}</h2>
           <p class="desc">{{ p.desc }}</p>
         </div>
@@ -77,7 +55,7 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
         <div class="feature-foot">
           <div class="chips"><span v-for="s in p.stack" :key="s" class="chip">{{ s }}</span></div>
           <div class="links">
-            <time v-if="updated(p)" :datetime="updated(p)!.iso" class="updated font-mono">
+            <time v-if="updated(p)" :datetime="updated(p)!.iso" class="updated">
               Updated {{ updated(p)!.label }}
             </time>
             <router-link v-if="p.caseStudy" :to="p.caseStudy" class="link case-link">
@@ -95,10 +73,9 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
     </section>
 
     <div v-if="others.length" class="section-head">
-      <h2 class="section-label">{{ featured.length ? '/ More' : `/ ${area}` }}</h2>
-      <span class="section-note font-mono">{{ others.length }} {{ others.length === 1 ? 'project' : 'projects' }}</span>
+      <h2 class="section-label">{{ featured.length ? 'More' : area }}</h2>
     </div>
-    <section v-reveal.stagger class="lineup dim-group">
+    <section class="lineup">
       <a
         v-for="p in others"
         :key="p.name"
@@ -107,17 +84,13 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
         rel="noopener noreferrer"
         class="cell"
       >
-        <div class="index-row font-mono">
-          <span :class="['num', AREA_CLASS[p.area]]">{{ num(p) }}</span>
-          <span class="area">{{ p.area }}</span>
-        </div>
-        <span v-if="p.kind.toLowerCase() !== p.area.toLowerCase()" class="kind font-mono">{{ p.kind }}</span>
+        <span class="kind">{{ p.kind }}</span>
         <h3>{{ p.name }}</h3>
         <p class="desc">{{ p.desc }}</p>
-        <ul class="tags font-mono" aria-label="Stack">
+        <ul class="tags" aria-label="Stack">
           <li v-for="t in p.stack" :key="t">{{ t }}</li>
         </ul>
-        <span class="cell-foot font-mono">
+        <span class="cell-foot">
           <span class="go">{{ linkLabel(p) }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i></span>
           <time v-if="updated(p)" :datetime="updated(p)!.iso" class="updated">
             {{ updated(p)!.label }}
@@ -129,41 +102,6 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 </template>
 
 <style scoped>
-.chips-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: -0.75rem 0 2rem;
-}
-
-.chip-btn {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.4rem 0.85rem;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-
-.chip-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.chip-btn.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.count {
-  font-size: 0.75rem;
-  margin-left: 0.15rem;
-}
-
 .featured {
   display: flex;
   flex-direction: column;
@@ -182,32 +120,15 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
   padding: 2rem;
 }
 
-.feature:hover {
-  border-color: rgba(235, 94, 40, 0.5);
-  background: var(--card-hover);
-}
-
 .kind {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
   color: var(--accent-text);
   font-weight: 600;
 }
 
 .feature h2,
-.small h3 {
-  margin: 0.35rem 0 0.6rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
 .feature h2 {
   font-size: 1.5rem;
-}
-
-.small h3 {
-  font-size: 1.15rem;
 }
 
 .desc {
@@ -269,7 +190,7 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 }
 
 .link {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -285,43 +206,6 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
   color: var(--accent-text);
 }
 
-/* index row: number badge coloured by area, area name on the right */
-.index-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-
-.num {
-  padding: 0.15rem 0.4rem;
-  border-radius: 3px;
-  color: #fff;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.a-sec {
-  background: var(--area-sec);
-}
-
-.a-web {
-  background: var(--area-web);
-}
-
-.a-iot {
-  background: var(--area-iot);
-}
-
-.a-lab {
-  background: var(--area-lab);
-}
-
 /* the lineup: cells share hairline borders like a spec sheet (each cell's outline fills
    the 1px gap, so neighbours draw one line; an unfilled last row leaves no empty boxes) */
 .lineup {
@@ -329,7 +213,7 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 1px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--card);
 }
@@ -340,7 +224,6 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
   padding: 1.4rem 1.4rem 1.2rem;
   outline: 1px solid var(--line);
   background: var(--card);
-  transition: background 0.25s var(--ease), opacity 0.25s var(--ease);
 }
 
 .cell:hover {
@@ -370,9 +253,7 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 }
 
 .tags li {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.8rem;
   color: var(--ink-3);
   padding: 0.1rem 0.4rem;
   border: 1px solid var(--line);
@@ -380,9 +261,7 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 }
 
 .go {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -391,15 +270,10 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 
 .go .pi {
   font-size: 0.6rem;
-  transition: transform 0.25s var(--ease);
 }
 
 .cell:hover .go {
   color: var(--accent-text);
-}
-
-.cell:hover .go .pi {
-  transform: translate(2px, -2px);
 }
 
 /* when the repo was last pushed */
@@ -411,7 +285,7 @@ const linkLabel = (p: P) => (p.demo ? 'Open live' : 'View code')
 }
 
 .updated {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   letter-spacing: 0.04em;
   color: var(--muted);
   display: inline-flex;

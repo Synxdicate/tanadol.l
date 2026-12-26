@@ -31,6 +31,10 @@ export const PAGES: Record<string, PageMeta> = {
     title: 'Articles',
     description: 'Essays in Thai on philosophy, mathematical logic and political theory.',
   },
+  '/notes': {
+    title: 'Notes',
+    description: 'Study notes from my Obsidian vault: CCNA and CCNP networking, mathematics, logic and philosophy.',
+  },
   '/books': {
     title: 'Bookshelf',
     description: 'What Tanadol is reading: literature, philosophy, economics and books on learning, shelved by category.',

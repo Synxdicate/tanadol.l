@@ -49,14 +49,23 @@ npm run dev      # เปิดดูเว็บที่ http://localhost:5173
    - ถ้าไม่ใส่ภาพปก เว็บจะวาดลายให้เอง ถ้าไม่ใส่ PDF ปุ่มดาวน์โหลดจะซ่อนไป
 5. บทความเรียงตามวันที่ ล่าสุดอยู่บนสุด ส่วน sitemap และ RSS feed (`/rss.xml`) อัปเดตเองตอน build
 
+### เผยแพร่โน้ตจาก Obsidian
+
+1. ใน Obsidian ใส่ `publish: true` ใน properties ของโน้ตที่อยากให้ขึ้นเว็บ (ชื่อไฟล์ภาษาไทยให้เพิ่ม `permalink: ชื่อ-ภาษา-อังกฤษ` ด้วย)
+2. รัน `npm run notes` เพื่อคัดลอกโน้ตจาก `~/Documents/Note` มาไว้ใน `src/content/notes/` (อย่าแก้ไฟล์ในนั้นโดยตรง เพราะจะถูกเขียนทับ)
+3. commit แล้ว push ตามปกติ
+
+รูปจะขึ้นเว็บเฉพาะที่อยู่ใน `Attachments/Own/` ของ vault ส่วนสไลด์คอร์สของคนอื่นจะไม่ถูกคัดลอก
+
 ### แก้ข้อมูลอื่น ๆ
 
 | อยากแก้ | ไฟล์ |
 | --- | --- |
 | ประวัติ ทักษะ รางวัล โปรเจกต์ ใบรับรอง ลิงก์ติดต่อ | `src/data/profile.ts` |
-| CV (PDF) | แทนที่ไฟล์ใน `public/resumes/` (IT-Risk, Software-Engineer, QA) แล้วแก้รายการ `resumes` ใน `src/data/profile.ts` ถ้าเพิ่ม/ลบเวอร์ชัน |
-| เพลงเปียโน | ไฟล์ MIDI ใน `public/music/midi/` แล้วเพิ่มชื่อเพลงใน `src/data/music.ts` |
+| CV (PDF) | แทนที่ `public/resumes/Tanadol-Langputeh_CV.pdf` (ใช้ชื่อเดิม) |
 | Case study ของ Kao | `src/components/CaseKao.vue` (route `/project/kao`); โปรเจกต์ไหนมี case study ให้ใส่ `caseStudy` ใน `src/data/profile.ts` |
+| API (`/api/github/recent`) | `api/index.ts` เขียนด้วย Elysia รันเป็น Vercel Function เดียว; `npm run dev` เปิดให้ใช้ด้วย และ `npm test` ไว้ทดสอบ |
+| โลโก้ทักษะในหน้า About | `src/data/skillLogos.ts`; ทักษะที่ไม่มีโลโก้จะแสดงเป็นข้อความ |
 | วันที่อัปเดตล่าสุดของโปรเจกต์ | อัปเดตเองตอน build จาก GitHub (`scripts/repos.mjs` → `src/data/repoActivity.json`); ถ้าดึงไม่ได้จะใช้ไฟล์เดิม |
 
 ### เผยแพร่ขึ้นเว็บ
@@ -85,12 +94,14 @@ You shouldn't need to touch the components for content changes:
 | What | Where |
 | --- | --- |
 | Bio, links, education, skills, awards, projects, leadership, certifications | `src/data/profile.ts` |
-| Books (home page strip + `/books` shelves) | `src/data/books.ts` |
+| Books (`/books`) | `src/data/books.ts` |
 | Essays | one Markdown file per essay in `src/content/articles/` |
 | Essay PDFs and cover images | `public/articles/` and `public/articles/covers/` |
-| CV PDF | replace the files in `public/resumes/` (IT-Risk, Software-Engineer, QA); edit the `resumes` list in `src/data/profile.ts` to add or remove a version |
-| Background music | a MIDI file in `public/music/midi/`, listed in `src/data/music.ts`. Credits are in `public/music/CREDITS.txt` |
+| CV PDF | replace `public/resumes/Tanadol-Langputeh_CV.pdf`, keeping the name |
 | Kao case study | `src/components/CaseKao.vue` (route `/project/kao`); link a project to its write-up with `caseStudy` in `src/data/profile.ts` |
+| API (`/api/github/recent`) | `api/index.ts`, an [Elysia](https://elysiajs.com) app deployed as one Vercel Function; `npm run dev` serves it too, `npm test` tests it. Set `GITHUB_TOKEN` in Vercel for a higher GitHub limit |
+| Notes (`/notes`) | written in Obsidian; `npm run notes` copies those with `publish: true` from `~/Documents/Note` (or `NOTES_VAULT`) to `src/content/notes/`. Only images in the vault's `Attachments/Own/` are copied |
+| Skill logos on About | `src/data/skillLogos.ts` (Simple Icons, CC0); skills without a logo show as text |
 | "Updated" dates on projects | snapshotted from GitHub on every build (`scripts/repos.mjs` → `src/data/repoActivity.json`); set `GITHUB_TOKEN` to lift the rate limit, and the committed file is kept if GitHub can't be reached |
 
 ### Add a book
